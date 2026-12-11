@@ -57,7 +57,7 @@
   #inDust{position:fixed;inset:0;z-index:1;pointer-events:none;display:block;}
 
   /* 顶部天光：两道极淡光柱缓慢摆动（视频里的 god rays） */
-  .in-rays{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:.5;}
+  .in-rays{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:.15;}
   .in-rays i{position:absolute;top:-12%;width:16vmin;height:70vh;
     background:linear-gradient(180deg, rgba(190,215,255,.10), rgba(160,190,240,.035) 42%, transparent 78%);
     transform:skewX(-8deg);filter:blur(6px);}
@@ -73,12 +73,14 @@
   .in-stage{position:relative;z-index:2;width:min(1900px,97vw,84vh);}
 
   /* 标题：首屏即见，不等公转走完；说明这是什么站（三条主线） */
-  .in-title{position:relative;z-index:3;text-align:center;margin:0;
+  .in-title{position:relative;z-index:3;text-align:left;align-self:flex-start;
+    margin:clamp(8px,2vh,20px) 0 0 clamp(24px,6vw,80px);
     font-family:var(--font-display);font-weight:400;
     font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:.14em;color:var(--text);line-height:1.1;
     animation:inTitleIn .8s ease .3s both;}
   .in-title span{color:var(--gold-light);}
-  .in-sub{position:relative;z-index:3;text-align:center;margin:0;
+  .in-sub{position:relative;z-index:3;text-align:left;align-self:flex-start;
+    margin:0 0 0 clamp(24px,6vw,80px);
     font-family:var(--font-serif);font-size:.95rem;letter-spacing:.12em;color:var(--text-dim);line-height:1.6;
     animation:inTitleIn .8s ease .5s both;}
   @keyframes inTitleIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
@@ -113,15 +115,19 @@
                       to{opacity:1;transform:translateX(-50%);}}
   @keyframes inStageIn{from{opacity:0;}to{opacity:1;}}
 
+  /* 全页颗粒：极淡的胶片颗粒盖在纯黑上，给页面纸感；原图本身不动 */
+  .in-grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.55'/></svg>");}
+
   /* 合规要求的常驻声明：极淡，不抢画面 */
   .in-legal{position:absolute;bottom:clamp(10px,1.8vh,18px);left:0;right:0;z-index:2;
     text-align:center;font-family:var(--font-sans);font-size:.72rem;
     letter-spacing:.1em;color:var(--text-dim);opacity:.85;padding:0 16px;}
 
-  /* ---------- 丝带飘动：波动副本的湍流位移 + 羽化遮罩 ----------
-     遮罩只开丝带区（x≈24%–72%，y≈30%–100%，羽化边），
-     立柱（17–24% / 76–83%）与拱肩不受扰动；滤镜不支持时副本无位移=静止 */
+  /* ---------- 丝带：保留元素版，波动副本直接隐藏 ----------
+     朋友原图不动：湍流位移会把丝带边缘扭糊，关掉它，丝带就是原图 */
   .lo-mark-wave{
+    display:none;
     filter:url(#ribbonWave);
     -webkit-mask-image:linear-gradient(90deg,transparent 24%,#000 31%,#000 64%,transparent 72%),
                        linear-gradient(180deg,transparent 26%,#000 37%,#000 93%,transparent 99%);
@@ -131,10 +137,9 @@
     mask-composite:intersect;
   }
 
-  /* ---------- 全视之眼：仿人眨眼 ----------
-     5.6s 一次快眨：上睑先行、下睑滞后约 30ms（真人眼睑时差），
-     合拢 ≈140ms → 短驻 ≈90ms → 睁开 ≈130ms；闭合即空眼窝，合缝一道金线 */
-  .lo-lids{position:absolute;inset:0;width:100%;height:100%;z-index:1;
+  /* ---------- 全视之眼：保留元素版，眨眼层直接隐藏 ----------
+     眼睛是原图里的，只留公转一个动效，眨眼层停掉 */
+  .lo-lids{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:1;
     margin-left:-14.5%;pointer-events:none;overflow:visible;}
   .lo-lid{transform-box:fill-box;}
   .lo-lid-top{transform-origin:50% 0%;animation:loLidTop 5.6s ease-in-out infinite;}
@@ -184,6 +189,7 @@
 </head>
 <body>
   <div class="sacred-light" aria-hidden="true"></div>
+  <div class="in-grain" aria-hidden="true"></div>
 
   <!-- 丝带飘动滤镜：湍流噪声缓慢形变，位移幅度 ±13px（仅作用 .lo-mark-wave） -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
