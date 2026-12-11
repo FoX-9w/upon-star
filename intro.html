@@ -141,7 +141,8 @@
      眼心取 logo-orbit.css 坐标 (1140,106) / 1767×1510 → left 64.51%, top 7.02%；
      瞳孔约 28px → 宽 1.58%；只做位移，不加滤镜；JS 写 transform 平滑跟随，
      移开鼠标慢慢回正；进场沿用 logo-orbit.css 的 loFadeIn，与底座同节奏 */
-  .lo-pupil{position:absolute;left:64.51%;top:7.02%;width:1.58%;aspect-ratio:1;
+  /* 瞳孔横坐标 = 眼睛底座坐标 64.51% − 门轴居中平移 14.5%（logo-orbit.css 里 .lo-mark 同样左移 14.5%，不减就落在拱右黑底上） */
+  .lo-pupil{position:absolute;left:50.01%;top:7.02%;width:1.58%;aspect-ratio:1;
     border-radius:50%;background:#030409;z-index:1;pointer-events:none;
     transform:translate(-50%,-50%);}
   .lo-play .lo-pupil{animation:loFadeIn 1.30s ease .10s both;}
