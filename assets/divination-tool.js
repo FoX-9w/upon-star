@@ -115,9 +115,36 @@
 
     function cur(){ return valid[activeIdx]; }
 
+    /* ---------- 问题入种子（2026-12-11） ----------
+       原来洗牌用 Math.random：问题只用来分类和展示，不影响牌序，问什么都一样。
+       现在每次洗牌前按「问题文字 + 提问时刻 + 牌堆」重定种子：问法不同结果不同；
+       同一句话重问，时刻不同结果也不同。Fisher-Yates 本身不变，仍是无偏洗牌；
+       动画只是演给眼睛看的，牌序在洗牌那一刻已经定好 */
+    function hashStr(s){
+      var h = 2166136261 >>> 0;
+      for(var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+    function mulberry32(a){
+      return function(){
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    var drawRng = Math.random; /* 当前这次抽牌的随机源；未提问时就是 Math.random */
+    function reseedDraw(){
+      var q = currentQuestion();
+      var deckKey = '';
+      try{ deckKey = cur() ? cur().key : ''; }catch(e){}
+      var seed = (hashStr(q.display || '') ^ (Date.now() >>> 0) ^ hashStr(deckKey)) >>> 0;
+      drawRng = mulberry32(seed);
+    }
+
     function shuffleArray(a){
       for(var i=a.length-1;i>0;i--){
-        var j = Math.floor(Math.random()*(i+1));
+        var j = Math.floor(drawRng()*(i+1));
         var t=a[i]; a[i]=a[j]; a[j]=t;
       }
       return a;
@@ -265,7 +292,7 @@
         }
         selected.push(ci);
         var deck = cur();
-        reversedMap[ci] = (deck.allowReverse && revChk && revChk.checked) ? (Math.random() < 0.5) : false;
+        reversedMap[ci] = (deck.allowReverse && revChk && revChk.checked) ? (drawRng() < 0.5) : false;
         if(DATA.cards[ci].art && fimg && fimg.tagName === 'IMG' && !fimg.getAttribute('src')){
           fimg.src = DATA.cards[ci].img;
         }
@@ -645,6 +672,7 @@
       selected = [];
       reversedMap = {};
       ringAngle = 0;
+      reseedDraw(); /* 问题入种子：这次洗牌的牌序由问题文字 + 时刻决定 */
       buildDeckOrder();
       var deck = cur();
       clearPremium();
@@ -659,7 +687,7 @@
       var picks = deckOrder.slice(0, target);
       picks.forEach(function(ci){
         selected.push(ci);
-        reversedMap[ci] = (deck.allowReverse && revChk && revChk.checked) ? (Math.random() < 0.5) : false;
+        reversedMap[ci] = (deck.allowReverse && revChk && revChk.checked) ? (drawRng() < 0.5) : false;
       });
       if(deckEl){ deckEl.classList.add('collapsed'); deckEl.style.display = 'none'; }
       actionsEl.hidden = true;
@@ -772,7 +800,7 @@
         }
         selected.push(ci);
         var deck = cur();
-        reversedMap[ci] = (deck.allowReverse && revChk && revChk.checked) ? (Math.random() < 0.5) : false;
+        reversedMap[ci] = (deck.allowReverse && revChk && revChk.checked) ? (drawRng() < 0.5) : false;
         el.classList.add('picked');
         if(badge){ badge.textContent = String(selected.length); badge.hidden = false; }
         renumberFanBadges();
