@@ -330,14 +330,14 @@ body.theme-west{
   --surface-2:rgba(26,25,34,0.72);
   --gold:#c8a45c;                                 /* 稀缺金（标题/激活态/细线） */
   --gold-light:#e0c078;
-  --gold-dim:#8a7040;
+  --gold-dim:#a68a55;
   --accent:#c8a45c;
   --accent-soft:rgba(200,164,92,.14);
   --tag-text:#e0c078;
   --line:rgba(200,164,92,0.25);                   /* 极细金线 */
   --west:#7a93bd;                                 /* 月色蓝（slot 标签点缀） */
   --text:#e8e4dc;
-  --text-dim:#9a938a;
+  --text-dim:#bdb5a6;
   --on-accent:#0b0d16;                            /* 金底上的深色文字 */
 }
 /* 背景：深夜蓝黑 + 天顶一泓深蓝隐入玄黑（呼应门厅夜幕，fixed 满屏） */

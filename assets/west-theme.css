@@ -10,7 +10,7 @@
 /* 全页氛围由 base.css theme-west 段的夜幕渐变承担 */
 body.theme-west{
   --text:#e8e4dc;
-  --text-dim:#9a938a;
+  --text-dim:#bdb5a6;
 }
 
 /* 牌堆容器：展柜深玻璃（覆盖 rgba(8,8,14,.5)） */
