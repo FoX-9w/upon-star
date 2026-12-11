@@ -377,6 +377,11 @@
           (typeof p.idx==='number' ? '<span class="pc-idx">'+p.idx+'</span>' : '<span class="pc-idx">—</span>')+'</div>'+
           (p.tier && p.tier!=='未填' && p.tier!=='无法计算' ? '<span class="pc-tier">'+escapeHtml(p.tier)+'</span>' : '')+
           '<div class="pc-text">'+escapeHtml(p.text||'')+'</div>'+
+          (p.components ? '<div class="pc-break" style="margin-top:10px;border-top:1px dashed rgba(200,164,92,.35);padding-top:8px;font-size:.82rem;line-height:1.7;">'
+            + p.components.map(function(c){ return '<div>'+escapeHtml(c.name)+' · 权重 '+escapeHtml(c.weight)+'：<b>'+c.idx+'</b> 分</div>'; }).join('')
+            + (p.contacts && p.contacts.length ? '<div style="margin-top:6px;color:var(--text-dim);">主要相位接触：</div>'
+              + p.contacts.map(function(c){ return '<div>'+escapeHtml(c.a)+' × '+escapeHtml(c.b)+' · '+escapeHtml(c.aspect)+'（容许度 '+c.dev+'°，'+(c.value>=0?'+':'')+c.value+' 分）</div>'; }).join('') : '')
+            + '</div>' : '')+
         '</div>';
       }).join('');
       $('pairCards').innerHTML = cards;

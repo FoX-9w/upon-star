@@ -69,16 +69,31 @@
     return { key: 'zodiac', name: '星座（太阳）缘', idx: mAff, tier: t.tier, title: t.title, text: eRel + '；' + mRel + '。' };
   }
 
-  // ---------- 3) 星盘合盘 synastry ----------
+  // ---------- 3) 星盘合盘 synastry（2026-12-12 重算：第 3 批） ----------
+  // 借 Augurine / Toolz 的相位打分法，取代原来「同名行星比元素 + 全盘相位只数个数」：
+  // 每一对跨盘行星接触都按「相位值 × 行星权重均值 × 容许度系数」计分，相位越紧分数越高；
+  // 外行星（天王/海王/冥王）和南北交点不计——世代行星对个人合盘区分度太低。
+  // 相位值：三合 +1、六合 +0.7、合相 +0.6、刑 −0.8、冲 −0.5；
+  // 容许度系数：正相位时 1，容许度边缘时 0.25；总分过 sigmoid 落到 0-100，无相位接触为 50。
+  // 特殊组合加分：日月合/三合 +6，金火合/三合 +5，月土合 −4。
+  var SYN_W = { sun: 3, moon: 3, venus: 2.5, mars: 2, asc: 2, mercury: 1.5, jupiter: 1.5, saturn: 1.5 };
+  var SYN_ASP = [
+    { deg: 0,   orb: 8, val: 0.6,  name: '合相', harm: true  },
+    { deg: 60,  orb: 6, val: 0.7,  name: '六合', harm: true  },
+    { deg: 90,  orb: 8, val: -0.8, name: '刑相', harm: false },
+    { deg: 120, orb: 8, val: 1,    name: '三合', harm: true  },
+    { deg: 180, orb: 8, val: -0.5, name: '冲相', harm: false }
+  ];
   function synastry(cA, cB) {
     if (!cA || !cB) return null;
     function pt(chart, key) {
-      if (key === 'asc') return { wx: chart.asc.sign.wx, mod: chart.asc.signIdx % 3, lon: chart.asc.lon, name: '上升' };
+      if (key === 'asc') return { key: 'asc', wx: chart.asc.sign.wx, mod: chart.asc.signIdx % 3, lon: chart.asc.lon, name: '上升' };
       var p = null;
       chart.planets.forEach(function (x) { if (x.key === key) p = x; });
-      return p ? { wx: p.sign.wx, mod: p.signIdx % 3, lon: p.lon, name: p.name } : null;
+      return p ? { key: key, wx: p.sign.wx, mod: p.signIdx % 3, lon: p.lon, name: p.name } : null;
     }
-    var keys = ['sun', 'moon', 'asc', 'venus', 'mars'];
+    var keys = ['sun', 'moon', 'asc', 'venus', 'mars', 'mercury', 'jupiter', 'saturn'];
+    // (a) 同名行星共振：元素 + 模式亲和，保留为第二分项
     var scores = [], hits = [];
     keys.forEach(function (k) {
       var a = pt(cA, k), b = pt(cB, k);
@@ -88,32 +103,67 @@
       if (a.wx === b.wx) hits.push(k === 'sun' ? '太阳同元素，核心自我共振' :
         k === 'moon' ? '月亮同元素，情绪需求相通' :
           k === 'asc' ? '上升同元素，给人的第一印象合拍' :
-            k === 'venus' ? '金星同元素，爱的表达方式一致' : '火星同元素，行动与吸引力同频');
+            k === 'venus' ? '金星同元素，爱的表达方式一致' :
+              k === 'mars' ? '火星同元素，行动与吸引力同频' : a.name + '同元素');
     });
     var ptsAvg = scores.length ? scores.reduce(function (s, x) { return s + x; }, 0) / scores.length : 60;
 
-    // 跨盘相位：合/六合/三合 为和谐，刑/冲 为张力
-    var harm = 0, tense = 0;
-    var ASP = [[0, 8], [60, 6], [90, 7], [120, 8], [180, 8]];
-    cA.planets.forEach(function (pa) {
-      if (pa.isNode) return;
-      cB.planets.forEach(function (pb) {
-        if (pb.isNode) return;
+    // (b) 跨盘相位：每对行星都算，权重 × 相位值 × 容许度系数
+    var contacts = [], harm = 0, tense = 0, raw = 0;
+    keys.forEach(function (ka) {
+      var pa = pt(cA, ka);
+      if (!pa) return;
+      keys.forEach(function (kb) {
+        var pb = pt(cB, kb);
+        if (!pb) return;
         var diff = Math.abs(pa.lon - pb.lon); if (diff > 180) diff = 360 - diff;
-        ASP.forEach(function (a) {
-          if (Math.abs(diff - a[0]) <= a[1]) {
-            if (a[0] === 0 || a[0] === 60 || a[0] === 120) harm++; else tense++;
-          }
+        SYN_ASP.forEach(function (a) {
+          var dev = Math.abs(diff - a.deg);
+          if (dev > a.orb) return;
+          var orbF = 1 - 0.75 * (dev / a.orb); /* 正相位 1，容许度边缘 0.25 */
+          var w = (SYN_W[ka] + SYN_W[kb]) / 2;
+          var v = a.val * w * orbF;
+          raw += v;
+          if (a.harm) harm++; else tense++;
+          contacts.push({ a: pa.name, b: pb.name, ka: ka, kb: kb, aspect: a.name, deg: a.deg, dev: Math.round(dev * 10) / 10, value: Math.round(v * 10) / 10 });
         });
       });
     });
-    var aspectScore = Math.max(0, Math.min(100, 50 + (harm - tense) * 2.5));
-    var idx = Math.round(ptsAvg * 0.65 + aspectScore * 0.35);
+    // (c) 特殊组合加分，记进明细
+    function bonus(ka, kb, deg, pts, label) {
+      var pa = pt(cA, ka), pb = pt(cB, kb);
+      if (!pa || !pb) return;
+      var diff = Math.abs(pa.lon - pb.lon); if (diff > 180) diff = 360 - diff;
+      if (Math.abs(diff - deg) <= 8) {
+        raw += pts;
+        contacts.push({ a: pa.name, b: pb.name, ka: ka, kb: kb, aspect: label, deg: deg, dev: Math.round(Math.abs(diff - deg) * 10) / 10, value: pts });
+      }
+    }
+    bonus('sun', 'moon', 0, 6, '日月合 · 特殊加分');
+    bonus('sun', 'moon', 120, 6, '日月三合 · 特殊加分');
+    bonus('venus', 'mars', 0, 5, '金火合 · 特殊加分');
+    bonus('venus', 'mars', 120, 5, '金火三合 · 特殊加分');
+    bonus('moon', 'saturn', 0, -4, '月土合 · 特殊扣分');
+    contacts.sort(function (x, y) { return Math.abs(y.value) - Math.abs(x.value); });
+    var topContacts = contacts.slice(0, 6);
+
+    var aspectIdx = contacts.length ? Math.round(100 / (1 + Math.exp(-raw / 3))) : 50;
+    var idx = Math.round(aspectIdx * 0.7 + ptsAvg * 0.3);
     var t = tierOf(idx);
+    var top = topContacts[0];
     var text = (hits.length ? '亮点是：' + hits.join('、') + '。' : '双方核心行星元素不尽相同，差异正是互补空间。') +
       ' 跨盘相位中和谐相位 ' + harm + ' 组、张力相位 ' + tense + ' 组，' +
-      (harm >= tense ? '整体能量顺畅、互相加成。' : '存在需要磨合的拉扯，但张力也带来吸引力。');
-    return { key: 'astro', name: '星盘合盘缘', idx: idx, tier: t.tier, title: t.title, text: text, harm: harm, tense: tense };
+      (harm >= tense ? '整体能量顺畅、互相加成。' : '存在需要磨合的拉扯，但张力也带来吸引力。') +
+      (top ? ' 最强的一组接触是' + top.a + ' × ' + top.b + ' ' + top.aspect + '（' + (top.value >= 0 ? '+' : '') + top.value + ' 分）。' : '');
+    return {
+      key: 'astro', name: '星盘合盘缘', idx: idx, tier: t.tier, title: t.title, text: text,
+      harm: harm, tense: tense,
+      components: [
+        { name: '相位合盘', idx: aspectIdx, weight: '70%' },
+        { name: '行星共振', idx: Math.round(ptsAvg), weight: '30%' }
+      ],
+      contacts: topContacts
+    };
   }
 
   // ---------- 4) 五行合婚 ----------
