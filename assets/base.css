@@ -21,13 +21,13 @@
   --surface-2:#14141f;
   --gold:#c8a45c;
   --gold-light:#e0c078;
-  --gold-dim:#8a7040;
+  --gold-dim:#a68a55;
   --east:#b06040;       /* 东方暖色·赤陶 */
   --west:#5078a0;       /* 西方冷色·深青蓝 */
   --fusion:#7858a0;     /* 融合·紫 */
   --green:#6aad7a;      /* 免费 / 微信 */
   --text:#f0ece4;
-  --text-dim:#a09888;
+  --text-dim:#bdb5a6;
   --line:rgba(200,164,92,0.22);
   --on-accent:#040408;       /* 强调色填充上的文字色（深底用深字，西/浅底用浅字） */
 
@@ -169,11 +169,11 @@ p{margin:0 0 1em;}
 .fusion-panel:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 14px 38px rgba(0,0,0,.45);}
 /* 面板氛围背景 */
 .fusion-panel[data-category="east"]{background:radial-gradient(ellipse at 50% 70%,rgba(176,96,64,.15) 0%,transparent 60%),linear-gradient(135deg,#1a1008,#0c0604 55%,#1a0e06);}
-.fusion-panel[data-category="east"]::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,transparent 0 3px,rgba(176,96,64,.03) 3px 4px);pointer-events:none;}
+.fusion-panel[data-category="east"]::before{content:"";position:absolute;inset:0;pointer-events:none;}
 .fusion-panel[data-category="west"]{background:radial-gradient(ellipse at 50% 30%,rgba(80,120,160,.12) 0%,transparent 60%),linear-gradient(160deg,#060810,#0a0c14 55%,#080a12);}
 .fusion-panel[data-category="west"]::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 20% 25%,rgba(240,236,228,.04) 0,transparent 2%),radial-gradient(circle at 45% 15%,rgba(240,236,228,.03) 0,transparent 1.5%),radial-gradient(circle at 75% 35%,rgba(240,236,228,.05) 0,transparent 2%),radial-gradient(circle at 85% 20%,rgba(240,236,228,.03) 0,transparent 1.5%),radial-gradient(circle at 60% 60%,rgba(240,236,228,.02) 0,transparent 2%),radial-gradient(circle at 15% 70%,rgba(240,236,228,.03) 0,transparent 2%);pointer-events:none;}
 .fusion-panel[data-category="fusion"]{background:radial-gradient(ellipse at 50% 50%,rgba(120,88,160,.1) 0,transparent 55%),linear-gradient(145deg,#0a0810,#0c0a12 55%,#0a0810);}
-.fusion-panel[data-category="fusion"]::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,transparent 0 8px,rgba(200,164,92,.015) 8px 9px);pointer-events:none;}
+.fusion-panel[data-category="fusion"]::before{content:"";position:absolute;inset:0;pointer-events:none;}
 /* 人格 / 我的 / 配对 面板氛围背景（Phase 2 紧凑卡片） */
 .fusion-panel[data-category="mbti"]{background:radial-gradient(ellipse at 50% 90%,rgba(200,164,92,.14) 0,transparent 60%),linear-gradient(135deg,#16120a,#0c0a06 55%,#16120a);}
 .fusion-panel[data-category="user"]{background:radial-gradient(ellipse at 50% 90%,rgba(120,130,150,.12) 0,transparent 60%),linear-gradient(135deg,#0a0c12,#080a10 55%,#0a0c12);}

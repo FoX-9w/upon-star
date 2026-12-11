@@ -28,14 +28,14 @@
 
   /* ---------- 电影感节奏：本页覆盖模块默认节拍 ----------
      2026-10-09e：t0 .90→.18（去掉落定死停）、公转改匀速+微呼吸（logo-orbit.js），
-     dive 1.35 + t0 .18 + hook .45×2 + dur 6.20 = end 8.63，自洽 */
+     dive 1.35 + t0.18 + hook.45×2 + dur 3.90 = end 6.33，自洽 */
   :root{
     --lo-dive: 1.35s;
     --lo-t0:   .18s;
     --lo-hook: .45s;
-    --lo-dur:  6.20s;
-    --lo-end:  8.63s;
-    --lo-rest: 9.40s;
+    --lo-dur:  3.90s;
+    --lo-end:  6.33s;
+    --lo-rest: 7.10s;
   }
 
   html,body{height:100%;}
@@ -88,7 +88,7 @@
   /* 入场门控：html.in-armed 时先藏入口；in-show 挂上后按 --lo-rest 延迟浮现。
      JS 失效 → 无 in-armed → 入口直接可见（静止终态），不白屏。
      兜底规则放在 in-show 之前：两规则同特异性，后声明的 in-show 优先 */
-  html.in-armed .in-enter{animation:inReveal 1.5s ease 12s forwards;}
+  html.in-armed .in-enter{animation:inReveal 1.5s ease 7.10s forwards;}
   html.in-armed .in-enter{opacity:0;}
   html.in-armed.in-show .in-enter{animation:inReveal 1.5s cubic-bezier(.22,.61,.36,1) var(--lo-rest) both;}
   html.in-armed.in-show .in-stage{animation:inStageIn 1.2s ease both;}
@@ -98,8 +98,8 @@
 
   /* 合规要求的常驻声明：极淡，不抢画面 */
   .in-legal{position:absolute;bottom:clamp(10px,1.8vh,18px);left:0;right:0;z-index:2;
-    text-align:center;font-family:var(--font-sans);font-size:.62rem;
-    letter-spacing:.1em;color:var(--text-dim);opacity:.42;padding:0 16px;}
+    text-align:center;font-family:var(--font-sans);font-size:.68rem;
+    letter-spacing:.1em;color:var(--text-dim);opacity:.65;padding:0 16px;}
 
   /* ---------- 丝带飘动：波动副本的湍流位移 + 羽化遮罩 ----------
      遮罩只开丝带区（x≈24%–72%，y≈30%–100%，羽化边），
@@ -364,9 +364,9 @@
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       var area = W * H;
-      var nDust = Math.max(80, Math.min(170, Math.round(area / 12000)));
-      var nStar = Math.max(64, Math.min(130, Math.round(area / 13000)));
-      var nStream = Math.max(16, Math.min(34, Math.round(area / 55000)));
+      var nDust = Math.max(80, Math.min(170, Math.round(area / 18000)));
+      var nStar = Math.max(64, Math.min(130, Math.round(area / 19500)));
+      var nStream = Math.max(16, Math.min(34, Math.round(area / 82000)));
       if (dust.length > nDust) dust.length = nDust;
       while (dust.length < nDust) dust.push(makeDust(true));
       if (stars.length > nStar) stars.length = nStar;
@@ -550,7 +550,7 @@
       if (meteorCool <= 0) {
         spawnMeteor();
         if (Math.random() < 0.4) spawnMeteor();
-        meteorCool = rand(0.9, 2.4);
+        meteorCool = rand(1.8, 3.6);
       }
       for (var m = meteors.length - 1; m >= 0; m--) {
         var st = meteors[m];
