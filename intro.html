@@ -137,6 +137,15 @@
     mask-composite:intersect;
   }
 
+  /* ---------- 黑瞳孔跟随：单独一层黑瞳，盖在原图眼睛上 ----------
+     眼心取 logo-orbit.css 坐标 (1140,106) / 1767×1510 → left 64.51%, top 7.02%；
+     瞳孔约 28px → 宽 1.58%；只做位移，不加滤镜；JS 写 transform 平滑跟随，
+     移开鼠标慢慢回正；进场沿用 logo-orbit.css 的 loFadeIn，与底座同节奏 */
+  .lo-pupil{position:absolute;left:64.51%;top:7.02%;width:1.58%;aspect-ratio:1;
+    border-radius:50%;background:#030409;z-index:1;pointer-events:none;
+    transform:translate(-50%,-50%);}
+  .lo-play .lo-pupil{animation:loFadeIn 1.30s ease .10s both;}
+
   /* ---------- 全视之眼：保留元素版，眨眼层直接隐藏 ----------
      眼睛是原图里的，只留公转一个动效，眨眼层停掉 */
   .lo-lids{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:1;
@@ -182,6 +191,7 @@
     #inDust{display:none;}
     .lo-lids{display:none;}
     .lo-mark-wave{display:none;}
+    .lo-pupil{animation:none;}
     .lo-tail{display:none;}
   }
   </style>
@@ -232,6 +242,9 @@
 
         <!-- 丝带飘动：同图波动副本，湍流位移 + 羽化遮罩限定丝带区（柱/拱不受影响） -->
         <img class="lo-mark lo-mark-wave" src="assets/logo-mark.webp?v=20261009c" width="1767" height="1510" aria-hidden="true">
+
+        <!-- 黑瞳孔：单独一层，盖在原图眼睛上跟鼠标（Demo 里验过的版） -->
+        <div class="lo-pupil" aria-hidden="true"></div>
 
         <!-- 全视之眼眼睑：夜色合拢睁闭（在 mark 之上、星辰之下；正常态 scaleY(0) 不可见） -->
         <svg class="lo-lids" viewBox="0 0 1767 1510" aria-hidden="true">
@@ -628,6 +641,32 @@
         if (e.target && e.target.closest && e.target.closest('a')) return;  /* 交给按钮默认跳转 */
         window.location.href = HOME;
       });
+    }
+
+    /* 黑瞳孔跟随：只有瞳孔跟鼠标，别的层不动；平滑跟随，移开回正。
+       移动幅度按眼眶留的：横向 ±1.7% 舞台宽，纵向 ±0.66% 舞台高，瞳孔不出眼眶 */
+    if (!reduce) {
+      var pupil = document.querySelector('.lo-pupil');
+      var stage = document.querySelector('.lo-stage');
+      var scene = document.getElementById('inScene');
+      if (pupil && stage && scene) {
+        var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+        var step = function () {
+          cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+          var mx = stage.clientWidth * 0.017, my = stage.clientHeight * 0.0066;
+          pupil.style.transform = 'translate(-50%,-50%) translate(' +
+            (cx * mx).toFixed(1) + 'px,' + (cy * my).toFixed(1) + 'px)';
+          if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) { raf = requestAnimationFrame(step); }
+          else { raf = 0; }
+        };
+        var kick = function () { if (!raf) raf = requestAnimationFrame(step); };
+        scene.addEventListener('pointermove', function (e) {
+          tx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
+          ty = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
+          kick();
+        });
+        scene.addEventListener('pointerleave', function () { tx = 0; ty = 0; kick(); });
+      }
     }
   })();
   </script>
