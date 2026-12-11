@@ -645,7 +645,8 @@
     }
 
     /* 黑瞳孔跟随：只有瞳孔跟鼠标，别的层不动；平滑跟随，移开回正。
-       移动幅度按眼眶留的：横向 ±1.7% 舞台宽，纵向 ±0.66% 舞台高，瞳孔不出眼眶 */
+       幅度按 Demo 原版（底座坐标 ±13：横 1767 / 纵 1510）：横 ±0.74% 舞台宽，纵 ±0.86% 舞台高，
+       屏幕上两向约 ±6px，比原来 ±1.7% 舞台宽含蓄，瞳孔不出眼眶 */
     if (!reduce) {
       var pupil = document.querySelector('.lo-pupil');
       var stage = document.querySelector('.lo-stage');
@@ -654,7 +655,7 @@
         var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
         var step = function () {
           cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
-          var mx = stage.clientWidth * 0.017, my = stage.clientHeight * 0.0066;
+          var mx = stage.clientWidth * 0.0074, my = stage.clientHeight * 0.0086;
           pupil.style.transform = 'translate(-50%,-50%) translate(' +
             (cx * mx).toFixed(1) + 'px,' + (cy * my).toFixed(1) + 'px)';
           if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) { raf = requestAnimationFrame(step); }
