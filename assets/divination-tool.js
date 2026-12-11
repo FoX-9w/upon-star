@@ -345,10 +345,10 @@
 
     // 组合牌义内容：只输出「针对你的问题」一个解读块（产品口径：不要通用牌面意思）
     // 领域正文优先级：释义库领域行(enrich) → 卡牌核心义 → 领域指南(QUESTION_GUIDES)
-    function buildMeaningContent(card, rev){
+    function buildMeaningContent(card, rev, label, showShared){
       var meaningEl = document.createElement('div'); meaningEl.className = 'slot-meaning';
       var qInfo = currentQuestion();
-      var qBlock = buildQuestionBlock(card, rev, qInfo.cat, qInfo.display);
+      var qBlock = buildQuestionBlock(card, rev, qInfo.cat, qInfo.display, label, showShared);
       if(qBlock) meaningEl.appendChild(qBlock);
       return meaningEl;
     }
@@ -386,7 +386,7 @@
     }
 
     // 右栏：牌义区块（位置 + 名称 抬头 + 组合牌义）
-    function buildMeaningBlock(ci, label){
+    function buildMeaningBlock(ci, label, showShared){
       var card = DATA.cards[ci];
       var rev = !!reversedMap[ci];
       var block = document.createElement('div'); block.className = 'read-meaning';
@@ -395,7 +395,7 @@
       h.querySelector('.rm-pos').textContent = label;
       h.querySelector('.rm-name').textContent = (card.nameCn || card.name || '—') + (card.name ? ' · ' + card.name : '') + (rev ? ' · 逆位' : '');
       block.appendChild(h);
-      block.appendChild(buildMeaningContent(card, rev));
+      block.appendChild(buildMeaningContent(card, rev, label, showShared));
       return block;
     }
 
@@ -426,7 +426,7 @@
       }
     }
 
-    function buildQuestionBlock(card, rev, qCat, qText){
+    function buildQuestionBlock(card, rev, qCat, qText, label, showShared){
       var ctx = qCat ? QUESTION_CONTEXTS[qCat] : null;
       if(!ctx) return null;
       // 大白话一句话优先（tarot-plain.js）；未收录的牌回落传统释义
@@ -440,10 +440,13 @@
       var label = '针对你的问题' + (ctx ? ' · ' + ctx.label : '');
       wrap.innerHTML = '<div class="exp-label">' + escapeHtml(label) + '</div>';
       var body = document.createElement('div'); body.className = 'exp-body';
-      body.innerHTML = (qText ? '<div class="q-quote">「' + escapeHtml(qText) + '」</div>' : '')
-        + '<div class="q-lead">' + escapeHtml(rev ? ctx.revLead : ctx.lead) + '</div>'
+      /* 同一牌阵里每张牌的解读不能雷同：落点句带上位置（过去/现在/未来…），各张不同；
+         共用的提问引用和领域指南只在第一张出现一次，其余牌只讲自己的牌义 */
+      var leadText = (label ? label + ' · ' : '') + (rev ? ctx.revLead : ctx.lead);
+      body.innerHTML = (showShared && qText ? '<div class="q-quote">「' + escapeHtml(qText) + '」</div>' : '')
+        + '<div class="q-lead">' + escapeHtml(leadText) + '</div>'
         + '<div class="q-body">' + escapeHtml(meaningText) + '</div>'
-        + (guideText ? '<div class="q-guide">' + escapeHtml(guideText) + '</div>' : '');
+        + (showShared && guideText ? '<div class="q-guide">' + escapeHtml(guideText) + '</div>' : '');
       wrap.appendChild(body);
       return wrap;
     }
@@ -539,7 +542,7 @@
 
       // 右栏：与左栏卡牌一一对应的牌义
       selected.forEach(function(ci, i){
-        textCol.appendChild(buildMeaningBlock(ci, labels[i] || ('No.' + (i+1))));
+        textCol.appendChild(buildMeaningBlock(ci, labels[i] || ('No.' + (i+1)), i === 0));
       });
 
       // 收尾：总体总结（逐牌解读之后，作为整段结果的总括）
