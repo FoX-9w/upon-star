@@ -77,27 +77,27 @@
   @keyframes hmFadeIn{from{opacity:0;}to{opacity:1;}}
 
   .hm-act{position:relative;z-index:2;
-    padding:clamp(48px,8vh,96px) var(--space-md) clamp(20px,3.4vh,36px);}
+    padding:clamp(36px,6vh,72px) var(--space-md) clamp(20px,3.4vh,36px);}
   .hm-act-head{text-align:center;margin:0 auto var(--space-md);}
   .hm-act-num{display:block;font-family:var(--font-decor);font-size:.78rem;
     letter-spacing:.34em;color:var(--gold);text-transform:uppercase;margin:0 0 8px;}
   .hm-act-name{font-family:var(--font-display);color:var(--text);
-    font-size:clamp(1.7rem,5vw,2.5rem);letter-spacing:.14em;margin:0;}
+    font-size:clamp(1.7rem,5vw,2.5rem);letter-spacing:.06em;margin:0;}
 
   /* 旁白：居中、占位；淡退成影（opacity .22），保留空间不跳版 */
   .hm-omen{font-family:var(--font-serif);color:var(--text-dim);
-    font-size:1.02rem;line-height:2;letter-spacing:.05em;
+    font-size:1.02rem;line-height:1.85;letter-spacing:.05em;
     max-width:640px;margin:0 auto var(--space-md);text-align:center;
-    transition:opacity 1.2s ease;}
+    transition:opacity .7s ease;}
   .hm-omen em{font-style:normal;color:var(--gold-light);}
   .hm-omen .hm-omen-quiet{display:block;font-size:.88rem;opacity:.85;margin-top:6px;}
-  [data-act].is-quiet .hm-omen{opacity:.22;}
+  [data-act].is-quiet .hm-omen{opacity:.35;}
 
   /* 幕内容：脚本可用时先藏（is-armed），旁白淡退后浮现（is-open）。
      脚本失效 → 无 is-armed → 内容直接可见，不白屏；另有 8s 兜底动画 */
-  .hm-act-reveal{transition:opacity .9s ease,transform .9s cubic-bezier(.22,.61,.36,1);}
-  [data-act].is-armed .hm-act-reveal{opacity:0;transform:translateY(18px);
-    animation:hmSafety 0s linear 8s forwards;}
+  .hm-act-reveal{transition:opacity .6s ease,transform .6s cubic-bezier(.22,.61,.36,1);}
+  [data-act].is-armed .hm-act-reveal{opacity:0;transform:translateY(12px);
+    animation:hmSafety 0s linear 4s forwards;}
   [data-act].is-armed.is-open .hm-act-reveal{opacity:1;transform:none;}
 
   /* ---------- 序 · 今日：三卡 + 每日一签 ---------- */
@@ -117,7 +117,7 @@
   .hm-tcard-kicker{font-family:var(--font-sans);font-size:.66rem;letter-spacing:.28em;
     color:var(--gold);text-transform:uppercase;margin:0 0 var(--space-sm);}
   .hm-tcard-name{font-family:var(--font-display);color:var(--gold-light);
-    font-size:1.35rem;letter-spacing:.06em;margin:var(--space-sm) 0 4px;text-align:center;}
+    font-size:1.35rem;letter-spacing:.03em;margin:var(--space-sm) 0 4px;text-align:center;}
   .hm-tcard-pos{font-family:var(--font-decor);font-size:.68rem;letter-spacing:.16em;
     color:var(--text-dim);text-transform:uppercase;margin:0 0 8px;}
   .hm-tcard-body{font-family:var(--font-serif);color:var(--text-dim);
@@ -196,8 +196,8 @@
     background:linear-gradient(180deg,rgba(200,164,92,.05),rgba(12,12,20,.5));
     text-decoration:none;color:inherit;
     transition:border-color .3s,transform .3s,box-shadow .3s;}
-  .hm-gate:hover{border-color:var(--gate,var(--gold));transform:translateY(-3px);
-    box-shadow:0 16px 44px -20px rgba(0,0,0,.9);}
+  .hm-gate:hover{border-color:var(--gate,var(--gold));transform:translateY(-2px);
+    box-shadow:0 10px 28px -18px rgba(0,0,0,.7);}
   .hm-gate-sym{width:34px;height:34px;flex:none;color:var(--gate,var(--gold));opacity:.85;}
   .hm-gate-sym svg{width:34px;height:34px;display:block;}
   .hm-gate-txt{display:flex;flex-direction:column;gap:2px;flex:1;text-align:left;min-width:0;}
@@ -566,8 +566,8 @@
         forEach.call(entries, function (e) {
           if (!e.isIntersecting) return;
           aio.unobserve(e.target);
-          setTimeout(function () { act.classList.add('is-quiet'); }, 2600);  /* 旁白在场约 2.6s 后淡退 */
-          setTimeout(function () { act.classList.add('is-open'); }, 3100);   /* 内容浮现 */
+          setTimeout(function () { act.classList.add('is-quiet'); }, 1400);  /* 旁白在场约 1.4s 后淡退 */
+          setTimeout(function () { act.classList.add('is-open'); }, 1800);   /* 内容浮现 */
         });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
       aio.observe(act);
