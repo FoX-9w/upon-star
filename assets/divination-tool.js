@@ -672,13 +672,52 @@
       selected = [];
       reversedMap = {};
       ringAngle = 0;
+      var oldCut = document.getElementById('cutPanel');
+      if(oldCut && oldCut.parentNode) oldCut.parentNode.removeChild(oldCut);
       reseedDraw(); /* 问题入种子：这次洗牌的牌序由问题文字 + 时刻决定 */
       buildDeckOrder();
       var deck = cur();
       clearPremium();
       clearCeltic();
-      if(shuffleMode === 'fan'){ startFan(); }
-      else { shuffleCloth(); }
+      showCut(shuffleMode === 'fan' ? startFan : shuffleCloth); /* 先切牌，再展开/自动抽牌 */
+    }
+
+    /* ---------- 切牌（2026-12-12，第 2 批） ----------
+       洗牌和抽牌之间补传统切牌：牌堆按切点旋转，前半叠到后半下面，切点不同牌序不同。
+       切点由用户拖滑杆定，默认切点用本轮随机源取；也可以跳过。切完再按原方式展开/抽牌 */
+    function showCut(next){
+      if(tcMount){ tcMount.style.display = 'none'; }
+      if(deckEl){ deckEl.className = 'cut-stage'; deckEl.style.display = ''; deckEl.innerHTML = ''; }
+      if(counterEl) counterEl.textContent = '';
+      if(deckHint) deckHint.textContent = '牌已洗好 · 请切一刀，再展开牌阵';
+      var n = deckOrder.length;
+      var cut = 1 + Math.floor(drawRng() * (n - 1));
+      var panel = document.createElement('div');
+      panel.id = 'cutPanel';
+      panel.setAttribute('style', 'max-width:420px;margin:24px auto;text-align:center;');
+      panel.innerHTML = '<div aria-hidden="true" style="position:relative;width:120px;height:168px;margin:0 auto 16px;">'
+        + '<img src="' + DATA.back + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;border-radius:8px;transform:rotate(-4deg) translate(-6px,2px);opacity:.55;">'
+        + '<img src="' + DATA.back + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;border-radius:8px;transform:rotate(3deg) translate(6px,-2px);opacity:.75;">'
+        + '<img src="' + DATA.back + '" alt="牌堆" style="position:relative;width:100%;height:100%;border-radius:8px;">'
+        + '</div>'
+        + '<p style="margin:0 0 8px;color:var(--text);">在第 <b id="cutNum">' + cut + '</b> 张处切开（共 ' + n + ' 张）</p>'
+        + '<input id="cutRange" type="range" min="1" max="' + (n - 1) + '" value="' + cut + '" aria-label="切牌位置" style="width:100%;accent-color:var(--gold);">'
+        + '<div style="margin-top:14px;display:flex;gap:12px;justify-content:center;">'
+        + '<button type="button" id="cutOk" class="shuffle-btn">确认切牌</button>'
+        + '<button type="button" id="cutSkip" class="shuffle-btn" style="background:transparent;">跳过</button>'
+        + '</div>';
+      deckEl.appendChild(panel);
+      var range = panel.querySelector('#cutRange');
+      var num = panel.querySelector('#cutNum');
+      range.addEventListener('input', function(){ cut = parseInt(range.value, 10); num.textContent = String(cut); });
+      function done(apply){
+        if(apply && cut > 0 && cut < n){ deckOrder = deckOrder.slice(cut).concat(deckOrder.slice(0, cut)); }
+        if(panel.parentNode) panel.parentNode.removeChild(panel);
+        if(deckHint) deckHint.textContent = '';
+        next();
+      }
+      panel.querySelector('#cutOk').addEventListener('click', function(){ done(true); });
+      panel.querySelector('#cutSkip').addEventListener('click', function(){ done(false); });
     }
 
     // 原有方式：占星猫桌布自动洗牌（自动抽牌）
