@@ -576,12 +576,22 @@
     /* ---------- 今日 · 引流 ----------
        与 today.html 完全同一套个性化算法：
        种子 = hash(YYYYMMDD + 专属印记) —— 同一访客两页同天必然一致，
-       不同访客各自不同；印记存于本浏览器，不上传服务器 */
+       不同访客各自不同；印记存于本浏览器，不上传服务器。
+       2026-12-11 东西方分种子：原来东西共用一个 ps，同一天东方的卦和
+       西方的牌常趋同，问一个问题两边答案一样。东方（卦、签）沿用 ps，
+       结果不变；西方（塔罗牌）用 psW，两页同天一致，但与东方独立 */
     var now = new Date();
     var Y = now.getFullYear(), M = now.getMonth() + 1, D = now.getDate();
     var seed = Y * 10000 + M * 100 + D;
     var US = window.UserStore || {};
     var ps = (typeof US.personalSeed === 'function') ? US.personalSeed(seed) : seed;
+    function mixSeed(s, salt) {
+      var x = (s ^ salt) >>> 0;
+      x = Math.imul(x ^ (x >>> 16), 2246822507);
+      x = Math.imul(x ^ (x >>> 13), 3266489909);
+      return (x ^ (x >>> 16)) >>> 0;
+    }
+    var psW = mixSeed(ps, 0x57455354); /* 'WEST'：西方塔罗独立种子 */
     if (typeof US.getUid === 'function') {
       var ub = $('hmUidBadge');
       if (ub) ub.textContent = US.getUid();
@@ -598,8 +608,8 @@
       var artCards = T.cards.filter(function(c){ return c.art && c.img && c.img.length > 0; });
       if (!artCards.length) artCards = T.cards.filter(function(c){ return c.img && c.img.length > 0; });
       if (!artCards.length) return;
-      var idx = ps % artCards.length;
-      var upright = (Math.floor(ps / artCards.length) % 2) === 0;
+      var idx = psW % artCards.length;   /* 西方独立种子，与东方卦不同源 */
+      var upright = (Math.floor(psW / artCards.length) % 2) === 0;
       var card = artCards[idx];
       if (!card) return;
       var img = $('hmCardImg');

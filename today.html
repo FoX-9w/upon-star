@@ -337,6 +337,15 @@
     // （黄历宜忌与本命星盘不走印记：前者是客观历法，后者依生辰）
     var US = window.UserStore || {};
     var ps = (typeof US.personalSeed === 'function') ? US.personalSeed(seed) : seed;
+    /* 2026-12-11 东西方分种子：东方（卦、签）沿用 ps，结果不变；
+       西方（塔罗牌）用 psW，两页同天一致，但与东方独立 */
+    function mixSeed(s, salt) {
+      var x = (s ^ salt) >>> 0;
+      x = Math.imul(x ^ (x >>> 16), 2246822507);
+      x = Math.imul(x ^ (x >>> 13), 3266489909);
+      return (x ^ (x >>> 16)) >>> 0;
+    }
+    var psW = mixSeed(ps, 0x57455354); /* 'WEST'：西方塔罗独立种子 */
     var uid = (typeof US.getUid === 'function') ? US.getUid() : '';
     if (uid) {
       var b1 = $('uidBadgeCard'), b2 = $('uidBadgeQian');
@@ -373,8 +382,8 @@
       var artCards = T.cards.filter(function(c){ return c.art && c.img && c.img.length > 0; });
       var pool = artCards.length ? artCards : T.cards.filter(function(c){ return c.img && c.img.length > 0; });
       if(!pool || !pool.length) return;
-      var idx = ps % pool.length;
-      var upright = (Math.floor(ps / pool.length) % 2) === 0;
+      var idx = psW % pool.length;   /* 西方独立种子，与东方卦不同源 */
+      var upright = (Math.floor(psW / pool.length) % 2) === 0;
       var card = pool[idx];
       if(!card) return;
       var posLabel = upright ? '正位' : '逆位';
