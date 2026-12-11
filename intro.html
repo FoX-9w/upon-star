@@ -141,13 +141,15 @@
      眼心取 logo-orbit.css 坐标 (1140,106) / 1767×1510 → left 64.51%, top 7.02%；
      瞳孔约 28px → 宽 1.58%；只做位移，不加滤镜；JS 写 transform 平滑跟随，
      移开鼠标慢慢回正；进场沿用 logo-orbit.css 的 loFadeIn，与底座同节奏 */
-  /* 瞳孔横坐标 = 眼睛底座坐标 64.51% − 门轴居中平移 14.5%（logo-orbit.css 里 .lo-mark 同样左移 14.5%，不减就落在拱右黑底上）。
-     纵坐标 = 画上去的虹膜中心 y=80/1510（5.30%），不是杏仁眼几何中心 y=106/1510——虹膜在眼眶偏上，
-     用 7.02% 会低约一个黑点直径，和画上去的深色块叠成“8”字形两团黑。
-     边缘用径向渐变柔化：实心核 + 透明晕边，免得纯黑硬边截断虹膜放射纹理、像贴纸。 */
-  .lo-pupil{position:absolute;left:50.01%;top:5.30%;width:1.58%;aspect-ratio:1;
+  /* 瞳孔必须在图层里面，不是盖在图上面——实测原图像素：眼睛虹膜中央是一处透明洞
+     （底座坐标约 1138,81，洞口约 20×18），不是画上去的黑点；之前黑点盖在图上层，
+     位置又低，才和洞口叠成“8”字形两团黑、像贴纸。
+     改法：瞳孔 z-index:0 藏到原图（z-index:1）后面，只从洞口露出来，洞口边缘就是它自己的边缘；
+     位置对准洞心（1138,81）：横 = 64.41% − 门轴平移 14.5% = 49.91%，纵 = 81/1510 = 5.36%。
+     洞口比黑点小，黑点跟随时在洞里滑动，边缘由洞口界定——这就是 Demo 里一体的原因。 */
+  .lo-pupil{position:absolute;left:49.91%;top:5.36%;width:1.58%;aspect-ratio:1;
     border-radius:50%;background:radial-gradient(circle,#030409 0 55%,rgba(3,4,9,.8) 72%,rgba(3,4,9,0) 100%);
-    z-index:1;pointer-events:none;transform:translate(-50%,-50%);}
+    z-index:0;pointer-events:none;transform:translate(-50%,-50%);}
   .lo-play .lo-pupil{animation:loFadeIn 1.30s ease .10s both;}
 
   /* ---------- 全视之眼：保留元素版，眨眼层直接隐藏 ----------
