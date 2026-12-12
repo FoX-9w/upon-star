@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212k">
+  <link rel="stylesheet" href="assets/base.css?v=20261212l">
   <style>
     /* ===== 六爻工具专属样式（沿用 base.css 设计令牌）===== */
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
@@ -101,6 +101,14 @@
     .hex-line[data-changed="1"] .bar{background:var(--accent);box-shadow:0 0 8px rgba(232,168,120,.4);}
     .hex-line .meta{flex:0 0 110px;font-family:var(--font-serif);font-size:.78rem;color:var(--text-dim);text-align:right;}
     .hex-line[data-dynamic="1"] .meta{color:var(--gold-light);font-weight:600;}
+    /* 装卦表 */
+    .zhuang-table{width:100%;border-collapse:collapse;font-family:var(--font-serif);font-size:.92rem;}
+    .zhuang-table th,.zhuang-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;color:var(--text);}
+    .zhuang-table th{color:var(--gold-dim);font-weight:400;font-size:.78rem;letter-spacing:.14em;}
+    .zhuang-table tr.dyn td{color:var(--gold-light);}
+    .zhuang-table .shiying{color:var(--gold);font-weight:600;}
+    .zhuang-note{font-family:var(--font-serif);color:var(--text);line-height:1.9;margin-top:var(--space-sm);}
+    .zhuang-note b{color:var(--gold-light);}
     .hex-line[data-yin="0"] .glyph::before{content:"阴";}
     .hex-line[data-yin="1"] .glyph::before{content:"阳";}
 
@@ -235,11 +243,12 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储你的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/question-classify.js?v=20261212k"></script>
-  <script src="assets/common-questions.js?v=20261212k"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212k"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212k"></script>
-  <script src="assets/user-store.js?v=20261212k"></script>
+  <script src="assets/question-classify.js?v=20261212l"></script>
+  <script src="assets/common-questions.js?v=20261212l"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212l"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212l"></script>
+  <script src="assets/user-store.js?v=20261212l"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212l"></script>
   <script>
   (function(){
     'use strict';
@@ -480,7 +489,7 @@
           item.className = 'line-item';
           item.setAttribute('data-dynamic', 1);
           var yaoText = mainGua.yaoci[d.pos] || '';
-          item.innerHTML = '<span class="pos">' + LINE_LABELS[d.pos] + ' · ' + (d.line.yin?'阴':'阳') + '动</span><span class="txt">' + escapeHtml(yaoText) + '</span>';
+          item.innerHTML = '<span class="pos">' + LINE_LABELS[d.pos] + ' · ' + (d.line.yin?'阳':'阴') + '动</span><span class="txt">' + escapeHtml(yaoText) + '</span>';
           list.appendChild(item);
         });
         resultBlocks.appendChild(dl);
@@ -492,6 +501,10 @@
         resultBlocks.appendChild(buildGuaBlock('变卦', changedGua, true, qInfo.cat));
       }
 
+      // 装卦（纳甲/世应/六亲/六神/用神）
+      var zhuangBlock = buildZhuangBlock(mainGua, mainBin, qInfo);
+      if(zhuangBlock) resultBlocks.appendChild(zhuangBlock);
+
       // 总体总结（结果收尾）
       var sumBlock = buildSummaryBlock(qInfo, mainGua, changedGua, hasChange, dyn.length);
       if(sumBlock) resultBlocks.appendChild(sumBlock);
@@ -500,6 +513,117 @@
       metaNote.textContent = '六爻成卦 · 主卦「' + mainGua.name + '」'
         + (hasChange ? ' · 变卦「' + changedGua.name + '」' : ' · 无动爻')
         + (q ? ' · 提问：「' + q + '」' : '');
+    }
+
+    /* ---------- 装卦：八宫/世应/纳甲/六亲/六神/用神（2026-12-12） ---------- */
+    var PALACE_MAP = null;
+    function buildPalaceMap(){
+      if(PALACE_MAP) return PALACE_MAP;
+      var TRI = window.YIJING.trigrams;
+      var palaces = [1,4,6,7,8,5,3,2]; /* 干震坎艮坤巽离兑 */
+      var shiPos = [6,1,2,3,4,5,4,3];
+      var types = ['本宫','一世','二世','三世','四世','五世','游魂','归魂'];
+      var map = {};
+      palaces.forEach(function(p){
+        var bin = TRI[p].lines.concat(TRI[p].lines);
+        var seq = [bin.slice()];
+        bin = bin.slice(); bin[0] ^= 1; seq.push(bin.slice());
+        bin[1] ^= 1; seq.push(bin.slice());
+        bin[2] ^= 1; seq.push(bin.slice());
+        bin[3] ^= 1; seq.push(bin.slice());
+        bin[4] ^= 1; seq.push(bin.slice());
+        bin[3] ^= 1; seq.push(bin.slice());
+        bin[0] ^= 1; bin[1] ^= 1; bin[2] ^= 1; seq.push(bin.slice());
+        seq.forEach(function(b, i){
+          map[b.join('')] = { palace: TRI[p].name, palaceWx: TRI[p].wx, type: types[i], shi: shiPos[i] };
+        });
+      });
+      PALACE_MAP = map;
+      return map;
+    }
+    /* 纳甲：内卦干/外卦干 + 六爻地支序（初→上） */
+    var NAJIA = {
+      '干': { gan:['甲','壬'], zhi:['子','寅','辰','午','申','戌'] },
+      '坤': { gan:['乙','癸'], zhi:['未','巳','卯','丑','亥','酉'] },
+      '震': { gan:['庚','庚'], zhi:['子','寅','辰','午','申','戌'] },
+      '巽': { gan:['辛','辛'], zhi:['丑','亥','酉','未','巳','卯'] },
+      '坎': { gan:['戊','戊'], zhi:['寅','辰','午','申','戌','子'] },
+      '离': { gan:['己','己'], zhi:['卯','丑','亥','酉','未','巳'] },
+      '艮': { gan:['丙','丙'], zhi:['辰','午','申','戌','子','寅'] },
+      '兑': { gan:['丁','丁'], zhi:['巳','卯','丑','亥','酉','未'] }
+    };
+    var ZHI_WX = { '子':'水','亥':'水','寅':'木','卯':'木','巳':'火','午':'火','申':'金','酉':'金','辰':'土','戌':'土','丑':'土','未':'土' };
+    var SHENG = { '木':'火','火':'土','土':'金','金':'水','水':'木' };
+    var KE = { '木':'土','土':'水','水':'火','火':'金','金':'木' };
+    function liuqin(lineWx, palaceWx){
+      if(lineWx === palaceWx) return '兄弟';
+      if(SHENG[lineWx] === palaceWx) return '父母';
+      if(SHENG[palaceWx] === lineWx) return '子孙';
+      if(KE[lineWx] === palaceWx) return '官鬼';
+      return '妻财';
+    }
+    function buildZhuangBlock(mainGua, mainBin, qInfo){
+      try{
+        var info = buildPalaceMap()[mainBin.join('')];
+        if(!info) return null;
+        var shi = info.shi, ying = ((shi + 2) % 6) + 1;
+        var now = new Date();
+        var lunar = window.LUNAR ? window.LUNAR.solar2lunar(now.getFullYear(), now.getMonth()+1, now.getDate()) : null;
+        var dayGan = lunar ? lunar.gzDay.charAt(0) : '甲';
+        var monthZhi = lunar ? lunar.gzMonth.charAt(1) : '子';
+        var SHEN = ['青龙','朱雀','勾陈','螣蛇','白虎','玄武'];
+        var shenStart = { '甲':0,'乙':0,'丙':1,'丁':1,'戊':2,'己':3,'庚':4,'辛':4,'壬':5,'癸':5 }[dayGan] || 0;
+        var rows = [];
+        var lineInfo = [];
+        for(var i = 0; i < 6; i++){
+          var triName = i < 3 ? mainGua.lower : mainGua.upper;
+          var na = NAJIA[triName];
+          var gan = na.gan[i < 3 ? 0 : 1];
+          var zhi = na.zhi[i];
+          var wx = ZHI_WX[zhi];
+          var qin = liuqin(wx, info.palaceWx);
+          lineInfo.push({ pos:i+1, gan:gan, zhi:zhi, wx:wx, qin:qin, dyn:!!lines[i].dynamic });
+        }
+        for(var j = 5; j >= 0; j--){
+          var L = lineInfo[j];
+          var mark = (j+1 === shi) ? '世' : ((j+1 === ying) ? '应' : '');
+          rows.push('<tr' + (L.dyn ? ' class="dyn"' : '') + '><td>' + SHEN[(shenStart + j) % 6] + '</td>'
+            + '<td>' + LINE_LABELS[j] + ' ' + (mainBin[j] ? '阳' : '阴') + (L.dyn ? '动' : '') + '</td>'
+            + '<td>' + L.gan + L.zhi + ' ' + L.wx + '</td><td>' + L.qin + '</td>'
+            + '<td class="shiying">' + mark + '</td></tr>');
+        }
+        /* 用神：按提问领域 */
+        var YONGSHEN = {
+          love:['妻财','官鬼'], wealth:['妻财'], career:['官鬼'],
+          health:['子孙','官鬼'], study:['父母'], decision:[]
+        };
+        var cat = (qInfo && qInfo.cat) || 'decision';
+        var targets = YONGSHEN[cat] || [];
+        var monthWx = ZHI_WX[monthZhi];
+        var yongHtml = '';
+        if(!targets.length){
+          yongHtml = '<p class="zhuang-note"><b>用神看世爻</b>：世爻在' + LINE_LABELS[shi-1] + '（' + lineInfo[shi-1].qin + '），代表你自己；应爻在' + LINE_LABELS[ying-1] + '，代表对方或所问之事。世应相生则顺，相克则费劲。</p>';
+        } else {
+          var notes = targets.map(function(t){
+            var hits = lineInfo.filter(function(L){ return L.qin === t; });
+            if(!hits.length) return '<b>' + t + '</b>不上卦——所问之事藏而不显，时机未到或信息不足，先别急着下结论。';
+            return hits.map(function(L){
+              var wang = (L.wx === monthWx || SHENG[monthWx] === L.wx) ? '得月令生扶，旺相有力' : '不得月令，力量偏弱';
+              return '<b>' + t + '</b>在' + LINE_LABELS[L.pos-1] + '（' + L.gan + L.zhi + L.wx + (L.dyn ? '，动爻' : '') + '），' + wang + (L.dyn ? '；动则事有变化，变爻看走向' : '；安静不动，事态稳定') + '。';
+            }).join('');
+          }).join('');
+          var catNote = cat === 'love' ? '（感情问卦：男问以妻财为用神，女问以官鬼为用神）' : (cat === 'health' ? '（健康问卦：子孙为医药，官鬼为病症）' : '');
+          yongHtml = '<p class="zhuang-note"><b>用神</b>' + catNote + '：' + notes + '</p>';
+        }
+        var b = document.createElement('div');
+        b.className = 'result-block';
+        b.innerHTML = '<h3>装卦 · ' + info.palace + '宫' + info.type + '卦</h3>'
+          + '<table class="zhuang-table"><tr><th>六神</th><th>爻位</th><th>纳甲</th><th>六亲</th><th>世应</th></tr>'
+          + rows.join('') + '</table>'
+          + '<p class="zhuang-note">世爻在' + LINE_LABELS[shi-1] + '代表你，应爻在' + LINE_LABELS[ying-1] + '代表对方或所问之事。今日' + (lunar ? lunar.gzDay : '') + '日、' + monthZhi + '月，六神以日干' + dayGan + '起。</p>'
+          + yongHtml;
+        return b;
+      }catch(eZ){ return null; }
     }
 
     // 总体总结（结果收尾：回扣提问 + 卦象概览 + 收束语 + 行动建议）
@@ -605,6 +729,6 @@
     reset();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212k"></script>
+  <script src="assets/site-util.js?v=20261212l"></script>
 </body>
 </html>
