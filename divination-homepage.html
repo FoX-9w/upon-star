@@ -11,7 +11,7 @@
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" as="image" href="assets/hero-bg.webp?v=20260914g" fetchpriority="high">
-  <link rel="stylesheet" href="assets/base.css?v=20261212r">
+  <link rel="stylesheet" href="assets/base.css?v=20261212s">
   <style>
   /* ============================================================
      首页（divination-homepage.html = 全站唯一首页 / 英雄页）
@@ -164,8 +164,9 @@
     font-size:.84rem;margin:var(--space-sm) 0 0;letter-spacing:.04em;line-height:1.8;}
 
   /* 留人闭环：连续天数 + 收藏进度 */
-  .hm-loop{max-width:1040px;margin:var(--space-md) auto 0;text-align:center;
-    font-family:var(--font-serif);color:var(--text-dim);font-size:.88rem;letter-spacing:.05em;line-height:1.8;}
+  .hm-loop{max-width:720px;margin:var(--space-md) auto 0;text-align:center;
+    font-family:var(--font-serif);color:var(--text-dim);font-size:.92rem;letter-spacing:.05em;line-height:1.8;
+    border:1px solid var(--line);border-radius:999px;padding:10px 22px;background:rgba(200,164,92,.04);}
   .hm-loop:empty{display:none;}
   .hm-loop b{color:var(--gold-light);font-weight:600;}
   .hm-loop a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(200,164,92,.4);}
@@ -236,8 +237,8 @@
   /* ============================================================
      通用：滚动显影
      ============================================================ */
-  .hm-rise{opacity:0;transform:translateY(26px);
-    transition:opacity .9s cubic-bezier(.22,.61,.36,1),transform .9s cubic-bezier(.22,.61,.36,1);}
+  .hm-rise{opacity:0;transform:translateY(14px);
+    transition:opacity .55s cubic-bezier(.22,.61,.36,1),transform .55s cubic-bezier(.22,.61,.36,1);}
   .hm-rise.is-in{opacity:1;transform:none;}
   .hm-rise[data-d="1"]{transition-delay:.12s;}
   .hm-rise[data-d="2"]{transition-delay:.24s;}
@@ -384,7 +385,7 @@
             <span class="hm-gate-txt">
               <span class="hm-gate-kicker">Eastern</span>
               <span class="hm-gate-name">东方</span>
-              <span class="hm-gate-desc">六爻 · 八字 · 纳甲</span>
+              <span class="hm-gate-desc">六爻 · 梅花 · 称骨 · 解梦 · 八字</span>
             </span>
             <span class="hm-gate-go">从家里的两种声音开始<span class="hm-gate-arrow">→</span></span>
           </a>
@@ -456,7 +457,7 @@
             <span class="hm-gate-txt">
               <span class="hm-gate-kicker">Pair</span>
               <span class="hm-gate-name">配对</span>
-              <span class="hm-gate-desc">MBTI · 星座 · 星盘 · 五行</span>
+              <span class="hm-gate-desc">MBTI · 星盘 · 八字合婚</span>
             </span>
             <span class="hm-gate-go">把两个人放在一起看<span class="hm-gate-arrow">→</span></span>
           </a>
@@ -475,12 +476,21 @@
 
       <div class="hm-act-reveal">
         <div class="hm-gates hm-rise" data-d="1">
+          <a class="hm-gate" href="shuangwen.html" style="--gate:var(--fusion)">
+            <span class="hm-gate-sym" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="17" cy="24" r="11"/><circle cx="31" cy="24" r="11"/></svg></span>
+            <span class="hm-gate-txt">
+              <span class="hm-gate-kicker">Two Tongues</span>
+              <span class="hm-gate-name">双问一答</span>
+              <span class="hm-gate-desc">一个问题，塔罗与梅花同时作答</span>
+            </span>
+            <span class="hm-gate-go">两条路一起问<span class="hm-gate-arrow">→</span></span>
+          </a>
           <a class="hm-gate" href="fusion.html" style="--gate:var(--fusion)">
             <span class="hm-gate-sym" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 3l21 21-21 21L3 24z" stroke="currentColor" stroke-width="2.5"/><path d="M24 15l9 9-9 9-9-9z" fill="currentColor"/></svg></span>
             <span class="hm-gate-txt">
               <span class="hm-gate-kicker">Fusion</span>
               <span class="hm-gate-name">融合</span>
-              <span class="hm-gate-desc">东西对照 · 月度指引 · 周运</span>
+              <span class="hm-gate-desc">双问一答 · 东西对照 · 今日融合指数</span>
             </span>
             <span class="hm-gate-go">两条路汇成一星<span class="hm-gate-arrow">→</span></span>
           </a>
@@ -489,7 +499,7 @@
             <span class="hm-gate-txt">
               <span class="hm-gate-kicker">Profile</span>
               <span class="hm-gate-name">我的</span>
-              <span class="hm-gate-desc">人格档案 · 记录对比</span>
+              <span class="hm-gate-desc">本命牌 · 本命卦 · 收藏册 · 占卜日记</span>
             </span>
             <span class="hm-gate-go">留住自己<span class="hm-gate-arrow">→</span></span>
           </a>
@@ -522,12 +532,12 @@
   </footer>
 
   <!-- 今日内容的数据源（与 today.html 同一套：种子 = hash(日期 + 专属印记)，同一访客两页一致，不同访客各自不同） -->
-  <script src="assets/cards/tarot-data.js?v=20261212r"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212r"></script>
-  <script src="assets/cards/lots-data.js?v=20261212r"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212r"></script>
-  <script src="assets/user-store.js?v=20261212r"></script>
-  <script src="assets/site-util.js?v=20261212r"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212s"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212s"></script>
+  <script src="assets/cards/lots-data.js?v=20261212s"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212s"></script>
+  <script src="assets/user-store.js?v=20261212s"></script>
+  <script src="assets/site-util.js?v=20261212s"></script>
   <script>
   (function () {
     'use strict';

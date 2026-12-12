@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212r">
+  <link rel="stylesheet" href="assets/base.css?v=20261212s">
   <style>
     /* ===== 梅花易数专属样式（沿用 base.css 设计令牌）===== */
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
@@ -43,8 +43,9 @@
     .hex-line .glyph{flex:0 0 38px;font-family:var(--font-serif);font-size:.8rem;color:var(--gold-light);text-align:center;}
     .hex-line .bar-wrap{flex:1;display:flex;justify-content:center;}
     .hex-line .bar{height:14px;border-radius:4px;background:var(--gold);box-shadow:0 0 8px rgba(200,164,92,.35);}
+    .hex-line .bar{width:88%;}
     .hex-line[data-yin="0"] .bar{width:38%;}
-    .hex-line[data-yin="1"] .bar{width:88%;}
+    .hex-line .bar-gap{width:12%;}
     .hex-line .meta{flex:0 0 110px;font-family:var(--font-serif);font-size:.78rem;color:var(--text-dim);text-align:right;}
     .hex-line[data-dynamic="1"] .meta{color:var(--gold-light);font-weight:600;}
 
@@ -148,11 +149,11 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储您的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/question-classify.js?v=20261212r"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212r"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212r"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212r"></script>
-  <script src="assets/user-store.js?v=20261212r"></script>
+  <script src="assets/question-classify.js?v=20261212s"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212s"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212s"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212s"></script>
+  <script src="assets/user-store.js?v=20261212s"></script>
   <script>
   (function(){
     'use strict';
@@ -230,7 +231,7 @@
       stack.innerHTML = main.bin.map(function(bit, i){
         return '<div class="hex-line" data-yin="' + bit + '" data-dynamic="' + (i === dong-1 ? 1 : 0) + '">'
           + '<span class="glyph">' + (bit ? '阳' : '阴') + '</span>'
-          + '<span class="bar-wrap"><span class="bar"></span></span>'
+          + '<span class="bar-wrap">' + (bit ? '<span class="bar"></span>' : '<span class="bar"></span><span class="bar-gap"></span><span class="bar"></span>') + '</span>'
           + '<span class="meta">' + LINE_NAMES[i] + (i === dong-1 ? ' · 动' : '') + '</span></div>';
       }).join('');
       $('castNote').textContent = noteText;
@@ -341,6 +342,6 @@
     });
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212r"></script>
+  <script src="assets/site-util.js?v=20261212s"></script>
 </body>
 </html>

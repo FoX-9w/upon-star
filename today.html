@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212r">
+  <link rel="stylesheet" href="assets/base.css?v=20261212s">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -311,16 +311,16 @@
   </footer>
 
   <script src="assets/lib/astronomy-engine/astronomy.browser.min.js?v=20260914g"></script>
-  <script src="assets/cards/astro-engine.js?v=20261212r"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212r"></script>
-  <script src="assets/cards/tarot-plain.js?v=20261212r"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212r"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212r"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212r"></script>
-  <script src="assets/cards/bazi-engine.js?v=20261212r"></script>
-  <script src="assets/cards/lots-data.js?v=20261212r"></script>
-  <script src="assets/cities.js?v=20261212r"></script>
-  <script src="assets/user-store.js?v=20261212r"></script>
+  <script src="assets/cards/astro-engine.js?v=20261212s"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212s"></script>
+  <script src="assets/cards/tarot-plain.js?v=20261212s"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212s"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212s"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212s"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212s"></script>
+  <script src="assets/cards/lots-data.js?v=20261212s"></script>
+  <script src="assets/cities.js?v=20261212s"></script>
+  <script src="assets/user-store.js?v=20261212s"></script>
   <script>
   (function(){
     'use strict';
@@ -965,6 +965,11 @@
         }
       }catch(eL){}
       /* 今日融合指数：西方的星 × 东方的历 */
+      if(westScore == null || eastScore == null){
+        html = '<div class="transit-moon" style="border:1px dashed rgba(200,164,92,.45);border-radius:14px;padding:16px 20px;">'
+          + '<span class="phase">今日融合指数</span> 待解锁<br>'
+          + '在<a href="user.html">「我的」</a>填好出生日期，这里会算出今天西方行运与东方流日的融合指数——星与历今天同不同向。</div>' + html;
+      }
       if(westScore != null && eastScore != null){
         var fusionIdx = Math.round((westScore + eastScore) / 2);
         var verdict, vText;
@@ -981,6 +986,6 @@
     })();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212r"></script>
+  <script src="assets/site-util.js?v=20261212s"></script>
 </body>
 </html>

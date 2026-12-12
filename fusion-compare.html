@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212r">
+  <link rel="stylesheet" href="assets/base.css?v=20261212s">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -29,7 +29,7 @@
     .calc-btn:hover{background:var(--gold-light);box-shadow:0 0 28px rgba(200,164,92,.4);}
 
     .compare-wrap{max-width:1200px;margin:var(--space-lg) auto 0;}
-    .compare-grid{display:grid;grid-template-columns:1fr;gap:var(--space-md);}
+    .compare-grid{display:grid;grid-template-columns:1fr;gap:var(--space-md);align-items:start;}
     @media(min-width:900px){.compare-grid{grid-template-columns:1fr 1fr;}}
     .panel{padding:var(--space-md);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);}
     .panel.east{border-left:3px solid var(--accent, #d96a4a);}
@@ -180,13 +180,13 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/cards/bazi-engine.js?v=20261212r"></script>
-  <script src="assets/cities.js?v=20261212r"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212s"></script>
+  <script src="assets/cities.js?v=20261212s"></script>
   <script src="assets/lib/astronomy-engine/astronomy.browser.min.js?v=20260914g"></script>
-  <script src="assets/cards/astro-engine.js?v=20261212r"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212r"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212r"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212r"></script>
+  <script src="assets/cards/astro-engine.js?v=20261212s"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212s"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212s"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212s"></script>
   <script>
   (function(){
     'use strict';
@@ -395,7 +395,7 @@
             quad='<div style="padding:10px 0;">'
               +'<strong style="color:var(--gold-light);">本命牌 × 本命卦</strong><br>'
               +'西方本命牌「'+card.nameCn+'」——'+card.meaning+'<br>'
-              +'东方本命卦「'+gua.name+'卦」'+gua.symbol+'——上'+gua.upperNature+'下'+gua.lowerNature+'<br>'
+              +'东方本命卦「'+gua.name+'卦」<span style="font-size:1.3rem;color:var(--gold-light);letter-spacing:.08em;">'+gua.symbol+'</span>——上'+gua.upperNature+'下'+gua.lowerNature+'<br>'
               +'<span style="color:var(--text-dim);font-size:.86rem;">牌是西方给你的原型，卦是东方给你的底色。</span></div>';
           }
         }
@@ -452,6 +452,6 @@
     });
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212r"></script>
+  <script src="assets/site-util.js?v=20261212s"></script>
 </body>
 </html>

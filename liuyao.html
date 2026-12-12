@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212r">
+  <link rel="stylesheet" href="assets/base.css?v=20261212s">
   <style>
     /* ===== 六爻工具专属样式（沿用 base.css 设计令牌）===== */
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
@@ -80,7 +80,7 @@
     .coin-row[data-state="rolling"] .coin{transform-style:preserve-3d;}
 
     .toss-progress{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.78rem;margin-bottom:var(--space-md);text-transform:uppercase;}
-    .toss-progress strong{color:var(--gold);font-weight:400;font-size:1.2rem;margin:0 6px;}
+    .toss-progress strong{color:var(--gold);font-weight:600;font-size:1rem;margin:0 4px;}
 
     .toss-btn{font-family:var(--font-sans);font-size:1.05rem;letter-spacing:.1em;padding:14px 44px;border-radius:999px;
       border:1px solid var(--gold);background:var(--gold);color:var(--bg);transition:.25s;}
@@ -96,8 +96,9 @@
     .hex-line .glyph{flex:0 0 38px;font-family:var(--font-decor);font-size:.72rem;color:var(--gold-light);letter-spacing:.18em;text-align:center;text-transform:uppercase;}
     .hex-line .bar-wrap{flex:1;display:flex;justify-content:center;}
     .hex-line .bar{height:14px;border-radius:4px;background:var(--gold);box-shadow:0 0 8px rgba(200,164,92,.35);}
+    .hex-line .bar{width:88%;}
     .hex-line[data-yin="0"] .bar{width:38%;}
-    .hex-line[data-yin="1"] .bar{width:88%;}
+    .hex-line .bar-gap{width:12%;}
     .hex-line[data-changed="1"] .bar{background:var(--accent);box-shadow:0 0 8px rgba(232,168,120,.4);}
     .hex-line .meta{flex:0 0 110px;font-family:var(--font-serif);font-size:.78rem;color:var(--text-dim);text-align:right;}
     .hex-line[data-dynamic="1"] .meta{color:var(--gold-light);font-weight:600;}
@@ -243,12 +244,12 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储你的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/question-classify.js?v=20261212r"></script>
-  <script src="assets/common-questions.js?v=20261212r"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212r"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212r"></script>
-  <script src="assets/user-store.js?v=20261212r"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212r"></script>
+  <script src="assets/question-classify.js?v=20261212s"></script>
+  <script src="assets/common-questions.js?v=20261212s"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212s"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212s"></script>
+  <script src="assets/user-store.js?v=20261212s"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212s"></script>
   <script>
   (function(){
     'use strict';
@@ -399,6 +400,7 @@
         } else {
           tossBtn.disabled = true;
           tossBtn.textContent = '六爻已成';
+          tossHint.textContent = '六爻已成，卦象与装卦在下方。';
           renderResult();
         }
         locked = false;
@@ -414,7 +416,7 @@
         row.setAttribute('data-yin', L.yin);
         row.setAttribute('data-dynamic', L.dynamic);
         row.setAttribute('data-changed', L.dynamic);
-        row.innerHTML = '<span class="glyph"></span><div class="bar-wrap"><div class="bar"></div></div><span class="meta">' + LINE_LABELS[i] + ' · ' + (L.dynamic?'动爻':(L.yin?'少阳':'少阴')) + '</span>';
+        row.innerHTML = '<span class="glyph"></span><div class="bar-wrap">' + (L.yin ? '<div class="bar"></div>' : '<div class="bar"></div><div class="bar-gap"></div><div class="bar"></div>') + '</div><span class="meta">' + LINE_LABELS[i] + ' · ' + (L.dynamic?'动爻':(L.yin?'少阳':'少阴')) + '</span>';
         hexStack.appendChild(row);
       });
     }
@@ -729,6 +731,6 @@
     reset();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212r"></script>
+  <script src="assets/site-util.js?v=20261212s"></script>
 </body>
 </html>
