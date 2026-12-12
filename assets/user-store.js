@@ -2,7 +2,8 @@
    Upon Star — 用户档案与历史记录（localStorage 本地存储）
    隐私：全部数据仅存于你当前浏览器，不上传任何服务器。
    profile: { nickname, mbti, year, month, day, hour, lat, lng, cityName }
-   history: 最近最多 10 条记录 [{ key, kind, title, summary, at }]
+   history: 最近最多 60 条记录 [{ key, kind, title, summary, at, note?, cards?, deck?, rev?, cat? }]
+   note 为占卜日记（用户自己写的一句），cards/deck/rev/cat 供「镜子」聚合统计
    专属印记（2026-10-07）：首次访问生成的匿名稳定标识，
    用于「每日内容每人不同」——同一人同一天结果稳定，
    不同人各自不同；印记不与任何账号/个人信息关联。
@@ -12,7 +13,7 @@
   var PK = 'uponstar_profile_v1';
   var HK = 'uponstar_history_v1';
   var UK = 'uponstar_uid_v1';
-  var MAX = 10;
+  var MAX = 60;
 
   function getProfile() {
     try { var r = localStorage.getItem(PK); return r ? JSON.parse(r) : null; } catch (e) { return null; }
@@ -34,6 +35,20 @@
     if (arr.length > MAX) arr = arr.slice(0, MAX);
     try { localStorage.setItem(HK, JSON.stringify(arr)); } catch (e) {}
     return arr;
+  }
+
+  // 给一条记录写/改占卜日记（按 key 找，找不到返回 false）
+  function updateRecordNote(key, note) {
+    if (!key) return false;
+    var arr = getRecords();
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].key === key) {
+        arr[i].note = String(note || '').slice(0, 300);
+        try { localStorage.setItem(HK, JSON.stringify(arr)); } catch (e) {}
+        return true;
+      }
+    }
+    return false;
   }
 
   /* ---------- 专属印记 ---------- */
@@ -261,6 +276,7 @@
     setProfile: setProfile,
     getRecords: getRecords,
     addRecord: addRecord,
+    updateRecordNote: updateRecordNote,
     getUid: getUid,
     personalSeed: personalSeed,
     collect: collect,

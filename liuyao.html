@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212d">
+  <link rel="stylesheet" href="assets/base.css?v=20261212e">
   <style>
     /* ===== 六爻工具专属样式（沿用 base.css 设计令牌）===== */
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
@@ -204,6 +204,12 @@
 
       <div id="resultBlocks"></div>
 
+      <div class="journal-box" id="journalBox" hidden>
+        <div class="journal-label">占卜日记 · 写一句你此刻的感受，或日后回来验证</div>
+        <textarea class="journal-input" id="journalInput" rows="2" maxlength="300" placeholder="例如：问的是这笔生意能不能做，卦象说先守，心里踏实了…"></textarea>
+        <div class="journal-row"><button type="button" class="btn" id="journalSave">存入日记</button><span class="journal-hint">存在本浏览器「我的」里，可回看修改</span></div>
+      </div>
+
       <div class="reading-actions" id="actions" hidden>
         <button type="button" class="btn" id="resetBtn">重新起卦</button>
         <p class="meta-note" id="metaNote"></p>
@@ -229,11 +235,11 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储你的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/question-classify.js?v=20261212d"></script>
-  <script src="assets/common-questions.js?v=20261212d"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212d"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212d"></script>
-  <script src="assets/user-store.js?v=20261212d"></script>
+  <script src="assets/question-classify.js?v=20261212e"></script>
+  <script src="assets/common-questions.js?v=20261212e"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212e"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212e"></script>
+  <script src="assets/user-store.js?v=20261212e"></script>
   <script>
   (function(){
     'use strict';
@@ -295,6 +301,7 @@
       };
     }
     var castRng = null; /* 这一卦的随机源；第一爻时按问题定种子 */
+    var lastLiuyaoKey = null; /* 这次起卦的记录 key，日记挂它上面 */
 
     // 取得当前提问：自由输入优先（关键词自动识别领域），否则取下拉所选常见问题
     function currentQuestion(){
@@ -432,6 +439,24 @@
         if (glines.length) window.UserStore.toast(glines);
       }
 
+      /* 留痕 + 日记：这次起卦写入「我的」，可写一句日记 */
+      lastLiuyaoKey = null;
+      if (window.UserStore && window.UserStore.addRecord && mainGua) {
+        lastLiuyaoKey = 'liuyao-' + Date.now();
+        window.UserStore.addRecord({
+          key: lastLiuyaoKey,
+          kind: '六爻',
+          title: q ? ('提问：' + q) : '六爻起卦',
+          summary: mainGua.name + '卦' + (changedGua && changedGua !== mainGua ? ' → ' + changedGua.name + '卦' : ''),
+          cards: [mainGua.id],
+          deck: 'gua',
+          cat: qInfo.cat || '',
+          at: Date.now()
+        });
+      }
+      var jb = document.getElementById('journalBox');
+      if (jb) { jb.hidden = false; document.getElementById('journalInput').value = ''; }
+
       resultBlocks.innerHTML = '';
 
       // 问题导向解读（依常见问题 / 自订问题 + 领域）
@@ -552,17 +577,33 @@
       hexStack.innerHTML = '';
       resultBlocks.innerHTML = '';
       actionsEl.hidden = true;
+      var jb = document.getElementById('journalBox');
+      if (jb) jb.hidden = true;
       tossHint.textContent = '凝神静气，点击「摇一爻」依序成卦。';
     }
 
     tossBtn.addEventListener('click', rollOnce);
     resetBtn.addEventListener('click', reset);
+    document.getElementById('journalSave').addEventListener('click', function(){
+      var input = document.getElementById('journalInput');
+      var note = input.value.trim();
+      if (!note) { input.focus(); return; }
+      var ok = false;
+      try {
+        if (window.UserStore && lastLiuyaoKey && window.UserStore.updateRecordNote) {
+          ok = window.UserStore.updateRecordNote(lastLiuyaoKey, note);
+        }
+      } catch (e) {}
+      var btn = document.getElementById('journalSave');
+      btn.textContent = ok ? '已存入日记 ✓' : '保存失败';
+      setTimeout(function(){ btn.textContent = '存入日记'; }, 1800);
+    });
 
     // 初始化
     populateQuestionSel();
     reset();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212d"></script>
+  <script src="assets/site-util.js?v=20261212e"></script>
 </body>
 </html>

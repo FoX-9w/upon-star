@@ -509,6 +509,7 @@
     }
 
     function renderReading(instant){
+      lastRecordKey = null; /* 新一次解读，日记挂到新记录上 */
       var deck = cur();
       var labels = deck.labels[target] || [];
       var qInfo = currentQuestion();
@@ -548,6 +549,7 @@
       // 收尾：总体总结（逐牌解读之后，作为整段结果的总括）
       var summaryBlock = buildSummaryBlock();
       if(summaryBlock) textCol.appendChild(summaryBlock);
+      textCol.appendChild(buildJournalBox());
 
       // 整体淡入（占星猫桌布淡出后，牌张与牌义渐次浮现）
       var split = document.querySelector('.reading-split');
@@ -609,6 +611,58 @@
       persistReading();
     }
 
+    /* ---------- 占卜日记（2026-12-12） ----------
+       解读后写一句自己的感受/验证，存进这条记录的 note，
+       在「我的」回看修改；记录同时带 cards/deck/rev/cat 供镜子统计 */
+    var lastRecordKey = null;
+    function buildJournalBox(){
+      var wrap = document.createElement('div');
+      wrap.className = 'journal-box';
+      wrap.innerHTML = '<div class="journal-label">占卜日记 · 写一句你此刻的感受，或日后回来验证</div>' +
+        '<textarea class="journal-input" rows="2" maxlength="300" placeholder="例如：问的是换工作，心里其实已经有答案了…"></textarea>' +
+        '<div class="journal-row"><button type="button" class="btn journal-save">存入日记</button>' +
+        '<span class="journal-hint">存在本浏览器「我的」里，可回看修改</span></div>';
+      var btn = wrap.querySelector('.journal-save');
+      var input = wrap.querySelector('.journal-input');
+      try{
+        if(window.UserStore && lastRecordKey && window.UserStore.getRecords){
+          var recs = window.UserStore.getRecords();
+          for(var i=0;i<recs.length;i++){
+            if(recs[i].key === lastRecordKey && recs[i].note){ input.value = recs[i].note; break; }
+          }
+        }
+      }catch(ePre){}
+      btn.addEventListener('click', function(){
+        var note = input.value.trim();
+        if(!note){ input.focus(); return; }
+        var ok = false;
+        try{
+          if(window.UserStore && lastRecordKey && window.UserStore.updateRecordNote){
+            ok = window.UserStore.updateRecordNote(lastRecordKey, note);
+          }
+          if(!ok && window.UserStore && window.UserStore.addRecord && selected.length){
+            lastRecordKey = 'draw-' + Date.now();
+            window.UserStore.addRecord({
+              key: lastRecordKey,
+              kind: cur().title || '卡牌解读',
+              title: '提问解读',
+              summary: selected.map(function(ci){ var c = DATA.cards[ci]; return c ? (c.nameCn || c.name || '') : ''; }).join('、'),
+              cards: selected.map(function(ci){ return DATA.cards[ci] && DATA.cards[ci].id; }),
+              deck: cur().key,
+              rev: selected.filter(function(c){ return reversedMap[c]; }).length,
+              cat: currentQuestion().cat || '',
+              note: note,
+              at: Date.now()
+            });
+            ok = true;
+          }
+        }catch(eSave){}
+        btn.textContent = ok ? '已存入日记 ✓' : '保存失败';
+        setTimeout(function(){ btn.textContent = '存入日记'; }, 1800);
+      });
+      return wrap;
+    }
+
     // 解读完成后：存 sessionStorage（刷新自动恢复）+ 写入「我的」最近记录
     function persistReading(){
       try{ sessionStorage.setItem(SESSION_KEY, JSON.stringify(DivTool.getState())); }catch(eS){}
@@ -622,11 +676,16 @@
             var c = DATA.cards[ci];
             return (c.nameCn || c.name || '') + (reversedMap[ci] ? '（逆位）' : '');
           }).join('、');
+          lastRecordKey = 'draw-' + Date.now();
           window.UserStore.addRecord({
-            key: 'draw-' + Date.now(),
+            key: lastRecordKey,
             kind: cur().title || '卡牌解读',
             title: qText ? ('提问：' + qText) : (cur().title || '卡牌解读'),
             summary: names,
+            cards: selected.map(function(ci){ return DATA.cards[ci] && DATA.cards[ci].id; }),
+            deck: cur().key,
+            rev: selected.filter(function(c){ return reversedMap[c]; }).length,
+            cat: currentQuestion().cat || '',
             at: Date.now()
           });
         }

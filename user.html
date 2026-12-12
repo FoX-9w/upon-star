@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>我的 · Upon Star</title>
-  <meta name="description" content="保存你的人格类型与生辰，自动留存最近 10 次运势记录，自主对比每月每日的能量走向。">
+  <meta name="description" content="保存你的人格类型与生辰，自动留存最近 60 次运势记录，自主对比每月每日的能量走向。">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212d">
+  <link rel="stylesheet" href="assets/base.css?v=20261212e">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -40,6 +40,16 @@
     .gua-tile.earned{opacity:1;border-color:rgba(200,164,92,.55);background:rgba(200,164,92,.06);}
     .gua-tile.earned .sym{color:var(--gold-light);}
     .gua-tile.earned .nm{color:var(--text);}
+    .rec-note{font-family:var(--font-serif);color:var(--gold-light);font-size:.88rem;line-height:1.7;
+      margin-top:6px;padding:8px 12px;border-left:2px solid var(--gold);background:rgba(200,164,92,.05);}
+    .rec-note-btn{background:none;border:none;color:var(--text-dim);font-family:var(--font-serif);
+      font-size:.78rem;cursor:pointer;padding:4px 0 0;text-decoration:underline;text-underline-offset:3px;}
+    .rec-note-btn:hover{color:var(--gold-light);}
+    .rec-note-edit{margin-top:8px;}
+    .rec-note-edit textarea{width:100%;box-sizing:border-box;background:rgba(8,8,14,.5);
+      border:1px solid var(--line);border-radius:8px;color:var(--text);
+      font-family:var(--font-serif);font-size:.9rem;line-height:1.7;padding:8px 10px;resize:vertical;}
+    .mirror-empty{font-family:var(--font-serif);color:var(--text-dim);line-height:1.85;}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
   </style>
   <link rel="canonical" href="https://upon-star.com/user.html">
@@ -47,7 +57,7 @@
   <meta property="og:image" content="https://upon-star.com/assets/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="我的 · Upon Star">
-  <meta name="twitter:description" content="保存你的人格类型与生辰，自动留存最近 10 次运势记录，自主对比每月每日的能量走向。">
+  <meta name="twitter:description" content="保存你的人格类型与生辰，自动留存最近 60 次运势记录，自主对比每月每日的能量走向。">
 </head>
 <body>
   <div class="sacred-light" aria-hidden="true"></div>
@@ -136,9 +146,15 @@
         <div class="analysis-box" id="analysisBox"></div>
       </div>
 
-      <!-- 最近 10 次记录 -->
+      <!-- 镜子：解读聚合统计 -->
       <div class="user-card">
-        <h3 class="panel-h">最近记录（最多 10 条）</h3>
+        <h3 class="panel-h">镜子 · 你的占卜足迹</h3>
+        <div class="analysis-box" id="mirrorBox"></div>
+      </div>
+
+      <!-- 最近记录 -->
+      <div class="user-card">
+        <h3 class="panel-h">最近记录（最多 60 条）</h3>
         <div class="rec-list" id="recList"></div>
       </div>
 
@@ -174,11 +190,11 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考。所有计算均在您的设备本地完成。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/cities.js?v=20261212d"></script>
-  <script src="assets/user-store.js?v=20261212d"></script>
-  <script src="assets/cards/mbti-data.js?v=20261212d"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212d"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212d"></script>
+  <script src="assets/cities.js?v=20261212e"></script>
+  <script src="assets/user-store.js?v=20261212e"></script>
+  <script src="assets/cards/mbti-data.js?v=20261212e"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212e"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212e"></script>
   <script>
   (function(){
     'use strict';
@@ -258,10 +274,89 @@
         box.innerHTML='<div class="rec-empty">暂无记录。运势页的抽签 / 翻牌会自动留痕于此。</div>';
       } else {
         box.innerHTML = records.map(function(r){
-          return '<div class="rec-item"><div class="rec-head"><span class="rec-kind">'+esc(r.kind)+'</span><span class="rec-date">'+fmtDate(r.at)+'</span></div><div class="rec-summary">'+esc(r.summary||'')+'</div></div>';
+          var noteHtml = r.note ? '<div class="rec-note">日记：'+esc(r.note)+'</div>' : '';
+          return '<div class="rec-item" data-key="'+esc(r.key)+'"><div class="rec-head"><span class="rec-kind">'+esc(r.kind)+'</span><span class="rec-date">'+fmtDate(r.at)+'</span></div>'
+            + '<div class="rec-summary">'+esc(r.summary||'')+'</div>' + noteHtml
+            + '<button type="button" class="rec-note-btn">'+(r.note ? '改日记' : '写日记')+'</button></div>';
         }).join('');
       }
       document.getElementById('analysisBox').innerHTML = analyze(records).map(function(p){return '<p>'+p+'</p>';}).join('');
+    }
+    // 日记编辑（事件委托）
+    document.getElementById('recList').addEventListener('click', function(e){
+      var btn = e.target.closest ? e.target.closest('.rec-note-btn') : null;
+      if(!btn) return;
+      var item = btn.closest('.rec-item');
+      if(!item || item.querySelector('.rec-note-edit')) return;
+      var key = item.getAttribute('data-key');
+      var records = US ? US.getRecords() : [];
+      var rec = records.filter(function(r){ return r.key === key; })[0];
+      var editBox = document.createElement('div');
+      editBox.className = 'rec-note-edit';
+      editBox.innerHTML = '<textarea rows="2" maxlength="300" placeholder="写一句此刻的感受，或日后回来验证…"></textarea>'
+        + '<div class="journal-row"><button type="button" class="btn rec-note-save">存入日记</button></div>';
+      editBox.querySelector('textarea').value = (rec && rec.note) || '';
+      item.appendChild(editBox);
+      editBox.querySelector('textarea').focus();
+      editBox.querySelector('.rec-note-save').addEventListener('click', function(){
+        var note = editBox.querySelector('textarea').value.trim();
+        if(US && US.updateRecordNote) US.updateRecordNote(key, note);
+        renderRecords();
+      });
+    });
+
+    /* 镜子：聚合最近解读，看见自己的模式 */
+    function renderMirror(){
+      var box = document.getElementById('mirrorBox');
+      if(!box || !US) return;
+      var records = US.getRecords ? US.getRecords() : [];
+      var readings = records.filter(function(r){ return r.cards && r.cards.length; });
+      if(!readings.length){
+        box.innerHTML = '<p class="mirror-empty">还没有提问解读记录。去抽一次牌或摇一卦，写下日记，镜子会从这里长出来——它会告诉你最常抽到什么牌、反复在问什么。</p>';
+        return;
+      }
+      var now = Date.now();
+      var d30 = readings.filter(function(r){ return now - r.at < 30*864e5; }).length;
+      var tarotRecs = readings.filter(function(r){ return r.deck === 'tarot'; });
+      var cardCount = {}, suitCount = {m:0,w:0,c:0,s:0,p:0}, totalCards = 0, totalRev = 0;
+      tarotRecs.forEach(function(r){
+        totalRev += (r.rev || 0);
+        r.cards.forEach(function(id){
+          if(!id) return;
+          cardCount[id] = (cardCount[id] || 0) + 1;
+          totalCards++;
+          var p = id.charAt(0);
+          if(suitCount[p] != null) suitCount[p]++;
+        });
+      });
+      var topId = null, topN = 0;
+      Object.keys(cardCount).forEach(function(id){ if(cardCount[id] > topN){ topN = cardCount[id]; topId = id; } });
+      var topName = topId;
+      if(window.TAROT && topId){
+        var tc = window.TAROT.cards.filter(function(c){ return c.id === topId; })[0];
+        if(tc) topName = tc.nameCn || tc.name;
+      }
+      var catLabels = {love:'感情',career:'事业',wealth:'财运',health:'健康',study:'学业',decision:'决策'};
+      var catCount = {};
+      readings.forEach(function(r){ if(r.cat) catCount[r.cat] = (catCount[r.cat] || 0) + 1; });
+      var topCat = null, topCatN = 0;
+      Object.keys(catCount).forEach(function(k){ if(catCount[k] > topCatN){ topCatN = catCount[k]; topCat = k; } });
+      var suitNames = {m:'大阿尔克那', w:'权杖', c:'圣杯', s:'宝剑', p:'星币'};
+      var lines = [];
+      lines.push('最近留痕的提问解读共 <span class="hl">' + readings.length + '</span> 次，其中近 30 天 <span class="hl">' + d30 + '</span> 次。');
+      if(topId && topN >= 2) lines.push('最常抽到的牌是<span class="hl">「' + esc(topName) + '」</span>，出现了 ' + topN + ' 次——反复出现的牌，往往是还没被听见的那句话。');
+      if(totalCards >= 5){
+        var suitLine = Object.keys(suitCount).filter(function(k){ return suitCount[k] > 0; })
+          .sort(function(a,b){ return suitCount[b] - suitCount[a]; })
+          .map(function(k){ return suitNames[k] + ' ' + Math.round(suitCount[k] / totalCards * 100) + '%'; }).join(' · ');
+        lines.push('牌面构成：' + suitLine + '。逆位占 <span class="hl">' + Math.round(totalRev / totalCards * 100) + '%</span>。');
+      }
+      if(topCat) lines.push('你最常问的是<span class="hl">' + (catLabels[topCat] || topCat) + '</span>（' + topCatN + ' 次）。');
+      var noted = readings.filter(function(r){ return r.note; }).length;
+      lines.push(noted
+        ? '你写了 <span class="hl">' + noted + '</span> 篇占卜日记。过段时间回看，验证当时的感受，是这面镜子最有用的地方。'
+        : '还没有日记。下次解读后写一句感受，日后回看验证，镜子会越来越准。');
+      box.innerHTML = lines.map(function(p){ return '<p>' + p + '</p>'; }).join('');
     }
 
     document.getElementById('uSave').addEventListener('click', function(){
@@ -348,10 +443,10 @@
       box.innerHTML = '<div class="gua-grid">' + tiles + '</div>';
     }
 
-    loadForm(); renderProfile(); renderRecords();
+    loadForm(); renderProfile(); renderRecords(); renderMirror();
     renderLoop(); renderTarotAlbum(); renderGuaAlbum();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212d"></script>
+  <script src="assets/site-util.js?v=20261212e"></script>
 </body>
 </html>

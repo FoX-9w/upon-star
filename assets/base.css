@@ -615,3 +615,14 @@ body.theme-neutral{
 .us-toast-line span{display:block;font-size:.78rem;color:var(--text-dim);letter-spacing:.06em;}
 .us-toast-line + .us-toast-line{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);}
 @media (prefers-reduced-motion: reduce){ .us-toast{transition:none;} }
+
+/* ===== 占卜日记（解读结果页写一句，2026-12-12） ===== */
+.journal-box{margin-top:var(--space-md);padding:var(--space-md);border:1px solid var(--line);
+  border-radius:12px;background:rgba(200,164,92,.04);text-align:left;}
+.journal-label{font-family:var(--font-serif);color:var(--gold-light);font-size:.92rem;margin-bottom:8px;}
+.journal-input{width:100%;box-sizing:border-box;background:rgba(8,8,14,.5);border:1px solid var(--line);
+  border-radius:8px;color:var(--text);font-family:var(--font-serif);font-size:.92rem;line-height:1.7;
+  padding:10px 12px;resize:vertical;}
+.journal-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,164,92,.18);}
+.journal-row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap;}
+.journal-hint{font-family:var(--font-serif);font-size:.76rem;color:var(--text-dim);}
