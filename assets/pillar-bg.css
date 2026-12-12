@@ -62,3 +62,12 @@ body.theme-east .section,body.theme-west .section,body.theme-fusion .section{pad
 
 /* 卡片已有照片头图，去掉符号/emoji 图标 */
 .feature-card .ico{display:none;}
+
+/* 卡片头图 hover 缓慢放大 */
+.feature-card::before{transition:transform 1.2s ease;}
+a.feature-card:hover::before{transform:scale(1.07);}
+/* Hero 缓慢推镜（桌面） */
+@media (min-width:769px) and (prefers-reduced-motion:no-preference){
+  .category-hero,.tool-hero{animation:heroZoom 26s ease-in-out infinite alternate;}
+  @keyframes heroZoom{from{background-size:100% auto;}to{background-size:108% auto;}}
+}

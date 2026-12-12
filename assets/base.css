@@ -125,8 +125,8 @@ p{margin:0 0 1em;}
   border:1px solid var(--gold);background:transparent;color:var(--gold-light);
   font-family:var(--font-sans);font-size:.95rem;letter-spacing:.04em;transition:.25s;}
 .btn:hover{background:rgba(200,164,92,.12);color:var(--gold-light);box-shadow:none;}
-.btn--solid{background:var(--gold);color:var(--on-accent);}
-.btn--solid:hover{background:var(--gold-light);}
+.btn--solid{background:rgba(200,164,92,.08);color:var(--gold-light);border-color:var(--gold);}
+.btn--solid:hover{background:var(--gold);color:var(--on-accent);}
 
 /* ---------- 卡片 ---------- */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
@@ -626,3 +626,8 @@ body.theme-neutral{
 .journal-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,164,92,.18);}
 .journal-row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap;}
 .journal-hint{font-family:var(--font-serif);font-size:.76rem;color:var(--text-dim);}
+
+/* 滚动显现（reveal.js 驱动） */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease;}
+.rv.rv-in{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none;}}
