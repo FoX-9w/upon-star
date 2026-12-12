@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212q">
+  <link rel="stylesheet" href="assets/base.css?v=20261212r">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -311,16 +311,16 @@
   </footer>
 
   <script src="assets/lib/astronomy-engine/astronomy.browser.min.js?v=20260914g"></script>
-  <script src="assets/cards/astro-engine.js?v=20261212q"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212q"></script>
-  <script src="assets/cards/tarot-plain.js?v=20261212q"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212q"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212q"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212q"></script>
-  <script src="assets/cards/bazi-engine.js?v=20261212q"></script>
-  <script src="assets/cards/lots-data.js?v=20261212q"></script>
-  <script src="assets/cities.js?v=20261212q"></script>
-  <script src="assets/user-store.js?v=20261212q"></script>
+  <script src="assets/cards/astro-engine.js?v=20261212r"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212r"></script>
+  <script src="assets/cards/tarot-plain.js?v=20261212r"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212r"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212r"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212r"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212r"></script>
+  <script src="assets/cards/lots-data.js?v=20261212r"></script>
+  <script src="assets/cities.js?v=20261212r"></script>
+  <script src="assets/user-store.js?v=20261212r"></script>
   <script>
   (function(){
     'use strict';
@@ -804,6 +804,7 @@
       }
       var tSun = planet(transit,'sun'), tMoon = planet(transit,'moon');
       var html = '';
+      var westScore = null, eastScore = null; /* 今日融合指数用 */
       /* 月相 */
       if(tSun && tMoon){
         var elong = ((tMoon.lon - tSun.lon) % 360 + 360) % 360;
@@ -820,7 +821,7 @@
         var pi = Math.floor(((elong + 22.5) % 360) / 45);
         var illum = Math.round((1 - Math.cos(elong * Math.PI / 180)) / 2 * 100);
         html += '<div class="transit-moon"><span class="phase">' + phases[pi][0] + '</span>'
-          + '月亮在' + tMoon.sign + '座 · 照亮 ' + illum + '%<br>' + phases[pi][1] + '</div>';
+          + '月亮在' + (tMoon.sign && tMoon.sign.name ? tMoon.sign.name : tMoon.sign) + '座 · 照亮 ' + illum + '%<br>' + phases[pi][1] + '</div>';
       }
       /* 行运对本命 */
       var py = prof && parseInt(prof.year,10), pm = prof && parseInt(prof.month,10), pd = prof && parseInt(prof.day,10);
@@ -876,6 +877,12 @@
           });
           hits.sort(function(x,y){ return x.orb - y.orb; });
           hits = hits.slice(0, 3);
+          westScore = 50;
+          hits.forEach(function(h){
+            var w = Math.max(0.4, 1 - h.orb / 6);
+            westScore += (h.aspect.nature === 'harm' ? 14 : h.aspect.nature === 'conj' ? 9 : -14) * w;
+          });
+          westScore = Math.max(5, Math.min(95, Math.round(westScore)));
           if(hits.length){
             html += hits.map(function(h){
               return '<div class="transit-line"><b>行运' + h.tp.name + h.aspect.name + '本命' + h.np.name + '</b>'
@@ -935,6 +942,8 @@
                 '正印':'贵人日。适合学习、求助长辈、签文件，有人愿意拉你一把。'
               };
               html += '<div class="transit-line"><b>今日' + todayGan + '对你的日主' + dayGan + '是「' + god + '」</b>——' + GOD_COPY[god] + '</div>';
+              var GOD_SCORE = { '食神':16,'正财':16,'正官':14,'正印':15,'偏财':9,'比肩':7,'伤官':0,'偏印':1,'劫财':-13,'七杀':-11 };
+              eastScore = 50 + (GOD_SCORE[god] || 0);
               /* 冲合生肖 */
               var birthZhi = bz.pillars[0].zhi;
               var CHONG = { '子':'午','午':'子','丑':'未','未':'丑','寅':'申','申':'寅','卯':'酉','酉':'卯','辰':'戌','戌':'辰','巳':'亥','亥':'巳' };
@@ -942,9 +951,12 @@
               var ANIMAL = { '子':'鼠','丑':'牛','寅':'虎','卯':'兔','辰':'龙','巳':'蛇','午':'马','未':'羊','申':'猴','酉':'鸡','戌':'狗','亥':'猪' };
               if(CHONG[birthZhi] === todayZhi){
                 html += '<div class="transit-line"><b>今日' + todayZhi + '冲你的生肖' + ANIMAL[birthZhi] + '</b>——变动多的一天，重要决定缓一缓，出行多留余量。</div>';
+                eastScore -= 11;
               } else if(HE[birthZhi] === todayZhi){
                 html += '<div class="transit-line"><b>今日' + todayZhi + '与你的生肖' + ANIMAL[birthZhi] + '相合</b>——人缘顺，适合见人、谈事、求合作。</div>';
+                eastScore += 10;
               }
+              eastScore = Math.max(5, Math.min(95, eastScore));
             } else {
               html += '<div class="transit-line">在<a href="user.html">「我的」</a>填好出生日期，这里会算出今日干支对你的日主是什么十神——今天宜攻还是宜守。</div>';
             }
@@ -952,10 +964,23 @@
           }
         }
       }catch(eL){}
+      /* 今日融合指数：西方的星 × 东方的历 */
+      if(westScore != null && eastScore != null){
+        var fusionIdx = Math.round((westScore + eastScore) / 2);
+        var verdict, vText;
+        if(westScore >= 55 && eastScore >= 55){ verdict = '东西同顺'; vText = '星与历今天同向——情绪顺，时机也顺。适合推进重要的事，别浪费这种日子。'; }
+        else if(westScore <= 45 && eastScore <= 45){ verdict = '东西同慎'; vText = '两边都示警：情绪有摩擦，时机也不帮忙。今天宜守不宜攻，把大事往后挪一挪。'; }
+        else if(westScore > eastScore){ verdict = '星顺历逆'; vText = '心情和状态在线，但时机条件没跟上——适合准备、打磨、练内功，等历法那头转顺再出手。'; }
+        else if(eastScore > westScore){ verdict = '历顺星逆'; vText = '时机其实不错，卡的是情绪和状态——先把自己照顾好，别让心情浪费了好日子。'; }
+        else { verdict = '东西平平'; vText = '两边都不推不阻——按自己的节奏走，今天的主角是你，不是天象。'; }
+        html = '<div class="transit-moon" style="border:1px solid rgba(200,164,92,.5);border-radius:14px;padding:16px 20px;background:rgba(200,164,92,.06);">'
+          + '<span class="phase">今日融合指数 ' + fusionIdx + '</span> ' + verdict + '<br>'
+          + '西方行运 ' + westScore + ' · 东方流日 ' + eastScore + '<br>' + vText + '</div>' + html;
+      }
       box.innerHTML = html;
     })();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212q"></script>
+  <script src="assets/site-util.js?v=20261212r"></script>
 </body>
 </html>
