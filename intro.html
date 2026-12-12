@@ -212,15 +212,15 @@
   /* ---------- 2026-12-12 新启幕图（Gemini 生成）：竖版巨门 ----------
      旧公转轨道/星层与新图重复，隐藏；眼睛跟随保留，瞳孔盖在符号眼上 */
   :root{--lo-rest:2.4s;}
-  .in-stage{width:min(680px,92vw,58vh);}
+  .in-stage{width:min(860px,94vw,76vh);}
   .lo-box{aspect-ratio:895/1120;}
   .lo-overlay,.lo-star-g{display:none;}
   .lo-mark{margin-left:0;object-fit:cover;
-    -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 99%);
-    mask-image:linear-gradient(180deg,#000 78%,transparent 99%);}
+    -webkit-mask-image:radial-gradient(ellipse 78% 82% at 50% 46%,#000 62%,transparent 99%);
+    mask-image:radial-gradient(ellipse 78% 82% at 50% 46%,#000 62%,transparent 99%);}
   .lo-play .lo-mark{animation:loFadeIn 1.6s ease .1s both, inMarkZoom 24s ease-in-out 1.7s infinite alternate;}
   @keyframes inMarkZoom{from{transform:scale(1);}to{transform:scale(1.045);}}
-  .lo-pupil{left:50%;top:21.4%;width:2.3%;z-index:2;
+  .lo-pupil{left:50%;top:24.6%;width:2.1%;z-index:2;
     background:radial-gradient(circle,#05060a 0 58%,rgba(5,6,10,.75) 76%,rgba(5,6,10,0) 100%);
     box-shadow:0 0 18px 6px rgba(224,192,120,.28);}
   @media (prefers-reduced-motion:reduce){.lo-play .lo-mark{animation:none;}}
