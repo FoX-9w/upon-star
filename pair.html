@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212u">
+  <link rel="stylesheet" href="assets/base.css?v=20261212v">
   <style>
     .pair-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .pair-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -154,7 +154,11 @@
             <select id="aMbti"><option value="">未知 / 稍后填</option></select>
           </div>
         </details>
-        <div class="wizard-nav"><button type="button" class="wiz-next" data-next="2">下一步：TA →</button></div>
+        <div class="wizard-nav">
+          <button type="button" class="wiz-back" id="inviteBtn">生成邀请链接，发给 TA 填</button>
+          <button type="button" class="wiz-next" data-next="2">下一步：TA →</button>
+        </div>
+        <div id="inviteBox" style="display:none;margin-top:12px;font-family:var(--font-serif);color:var(--text-dim);font-size:.88rem;line-height:1.8;"></div>
       </div>
     </section>
 
@@ -238,12 +242,12 @@
     </div>
   </footer>
 
-  <script src="assets/cards/astro-engine.js?v=20261212u"></script>
-  <script src="assets/cards/bazi-engine.js?v=20261212u"></script>
-  <script src="assets/cards/mbti-data.js?v=20261212u"></script>
-  <script src="assets/cities.js?v=20261212u"></script>
-  <script src="assets/user-store.js?v=20261212u"></script>
-  <script src="assets/pair-engine.js?v=20261212u"></script>
+  <script src="assets/cards/astro-engine.js?v=20261212v"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212v"></script>
+  <script src="assets/cards/mbti-data.js?v=20261212v"></script>
+  <script src="assets/cities.js?v=20261212v"></script>
+  <script src="assets/user-store.js?v=20261212v"></script>
+  <script src="assets/pair-engine.js?v=20261212v"></script>
   <script>
   (function(){
     'use strict';
@@ -464,8 +468,54 @@
     document.querySelectorAll('.wiz-back').forEach(function(btn){
       btn.addEventListener('click', function(){ goStep(parseInt(btn.getAttribute('data-back'),10)); });
     });
+
+    /* ===== 双人邀请链接：A 的信息编码进链接，TA 打开只需填自己 ===== */
+    function encodeInvite(obj){
+      var json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    }
+    function decodeInvite(code){
+      code = code.replace(/-/g,'+').replace(/_/g,'/');
+      while(code.length % 4) code += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(code))));
+    }
+    $('inviteBtn').addEventListener('click', function(){
+      if(!personComplete('a')){ alert('请先填写「你」的出生年月日，再生成邀请链接'); return; }
+      var A = readPerson('a');
+      var code = encodeInvite({ n:A.name, g:A.gender, y:A.y, m:A.m, d:A.d,
+        h:($('aHour').value === '' ? '' : A.h), mbti:A.mbti || '', city:$('aCity').value || '' });
+      var link = location.origin + location.pathname + '#invite=' + code;
+      var box = $('inviteBox');
+      box.style.display = 'block';
+      box.innerHTML = '把链接发给 TA，TA 打开后只需填自己的信息，就能看到你们的缘分分析。<br>'
+        + '<span style="color:var(--gold-light);word-break:break-all;">' + escapeHtml(link) + '</span><br>'
+        + '<span style="font-size:.8rem;">提醒：链接里含你的出生信息，只发给想一起测的人。</span>';
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(link).then(function(){
+          $('inviteBtn').textContent = '链接已复制 ✓';
+          setTimeout(function(){ $('inviteBtn').textContent = '生成邀请链接，发给 TA 填'; }, 2000);
+        }).catch(function(){});
+      }
+    });
+    (function applyInvite(){
+      var m = location.hash.match(/#invite=([A-Za-z0-9_-]+)/);
+      if(!m) return;
+      try{
+        var inv = decodeInvite(m[1]);
+        if(!inv || !inv.y || !inv.m || !inv.d) return;
+        if(inv.n) $('aName').value = String(inv.n).slice(0,12);
+        if(inv.g === 'M' || inv.g === 'F') $('aGender').value = inv.g;
+        $('aYear').value = String(inv.y); $('aMonth').value = String(inv.m); $('aDay').value = String(inv.d);
+        if(inv.h !== '' && inv.h != null) $('aHour').value = String(inv.h);
+        if(inv.mbti) $('aMbti').value = inv.mbti;
+        if(inv.city) $('aCity').value = inv.city;
+        var title = document.querySelector('#step2 .wstep-title');
+        if(title) title.textContent = '第二位 · 你（' + (inv.n || 'TA') + ' 邀请你测缘分）';
+        goStep(2);
+      }catch(eInv){}
+    })();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212u"></script>
+  <script src="assets/site-util.js?v=20261212v"></script>
 </body>
 </html>
