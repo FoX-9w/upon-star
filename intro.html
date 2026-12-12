@@ -4,16 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Upon Star — 启幕</title>
-  <meta name="description" content="星沿轨道公转一周，落于拱门中心。从这里开始探索。内容仅供文化研究与心理探索参考。">
+  <meta name="description" content="问一次，心就定一次。东方占卜、西方塔罗、中西融合。内容仅供文化研究与心理探索参考。">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" as="image" href="assets/logo-mark.webp?v=20261009c" fetchpriority="high">
   <link rel="preload" as="image" href="assets/logo-star.webp?v=20261009b">
-  <link rel="stylesheet" href="assets/base.css?v=20261212z">
-  <link rel="stylesheet" href="assets/logo-orbit.css?v=20261212z">
+  <link rel="stylesheet" href="assets/base.css?v=20261213a">
+  <link rel="stylesheet" href="assets/logo-orbit.css?v=20261213a">
   <script>
-  /* 门厅页每次到访都播放公转（先清掉「已看过」标记再加载 logo-orbit.js）；
-     禁用 JS / prefers-reduced-motion 时页面直接呈现静止终态。 */
+  /* 老访客跳过启幕：看过一次后，直接进站（输域名/收藏夹）直达首页；
+     从站内点「启幕」进来（referrer 同站）照常播放。禁用 JS 时正常呈现。 */
+  try {
+    var seenIntro = localStorage.getItem('uponstar_intro_seen');
+    var fromSite = document.referrer && document.referrer.indexOf(location.host) >= 0;
+    if (seenIntro && !fromSite) {
+      location.replace('divination-homepage.html');
+    } else {
+      localStorage.setItem('uponstar_intro_seen', '1');
+    }
+  } catch (e) {}
   try { sessionStorage.removeItem('loIntro'); } catch (e) {}
   </script>
   <style>
@@ -224,6 +233,7 @@
 
     <h1 class="in-title">Upon <span>Star</span></h1>
     <p class="in-sub">东方占卜 · 西方塔罗 · 中西融合</p>
+    <p class="in-sub" style="margin-top:6px;color:var(--gold-light);">问一次，心就定一次</p>
 
     <!-- 徽标舞台：整页唯一主体。结构与坐标契约见 assets/logo-orbit.css -->
     <div class="lo-stage in-stage" data-lo>
@@ -289,7 +299,7 @@
     <p class="in-legal">本平台内容仅供文化研究与心理探索参考，不构成命运定论。</p>
   </div>
 
-  <script src="assets/logo-orbit.js?v=20261212z"></script>
+  <script src="assets/logo-orbit.js?v=20261213a"></script>
   <script>
   /* ============================================================
      星尘粒子场 v2（只服务 intro 门厅；logo 与公转动效零改动）
