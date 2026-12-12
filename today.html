@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212f">
+  <link rel="stylesheet" href="assets/base.css?v=20261212g">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -26,6 +26,13 @@
 
     .today-panel{display:none;max-width:760px;margin:var(--space-lg) auto 0;}
     .today-panel.show{display:block;animation:fadeUp .5s ease;}
+    .transit-moon{text-align:center;font-family:var(--font-serif);color:var(--text);line-height:1.9;margin-bottom:var(--space-md);}
+    .transit-moon .phase{font-family:var(--font-display);color:var(--gold-light);font-size:1.5rem;display:block;}
+    .transit-line{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:12px;
+      font-family:var(--font-serif);color:var(--text);line-height:1.85;background:rgba(200,164,92,.04);}
+    .transit-line b{color:var(--gold-light);}
+    .transit-fusion{text-align:center;font-family:var(--font-serif);color:var(--text-dim);line-height:1.9;margin-top:var(--space-md);}
+    .transit-fusion b{color:var(--gold-light);}
     @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
 
     /* 每日一牌 */
@@ -185,6 +192,7 @@
       <button type="button" data-tab="gua" role="tab" aria-selected="false">每日一卦</button>
       <button type="button" data-tab="yiji" role="tab" aria-selected="false">每日宜忌</button>
       <button type="button" data-tab="qian" role="tab" aria-selected="false">今日抽签</button>
+      <button type="button" data-tab="transit" role="tab" aria-selected="false">今日星象</button>
       <button type="button" data-tab="birth" role="tab" aria-selected="false">本命星盘</button>
     </div>
 
@@ -239,6 +247,10 @@
     </section>
 
     <!-- 个人生辰·本命星盘 -->
+    <section class="today-panel" id="panel-transit" aria-label="今日星象">
+      <div id="transitBox"></div>
+    </section>
+
     <section class="today-panel" id="panel-birth" aria-label="本命星盘">
       <div id="birthBox">
         <div class="birth-form">
@@ -299,15 +311,15 @@
   </footer>
 
   <script src="assets/lib/astronomy-engine/astronomy.browser.min.js?v=20260914g"></script>
-  <script src="assets/cards/astro-engine.js?v=20261212f"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212f"></script>
-  <script src="assets/cards/tarot-plain.js?v=20261212f"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212f"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212f"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212f"></script>
-  <script src="assets/cards/lots-data.js?v=20261212f"></script>
-  <script src="assets/cities.js?v=20261212f"></script>
-  <script src="assets/user-store.js?v=20261212f"></script>
+  <script src="assets/cards/astro-engine.js?v=20261212g"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212g"></script>
+  <script src="assets/cards/tarot-plain.js?v=20261212g"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212g"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212g"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212g"></script>
+  <script src="assets/cards/lots-data.js?v=20261212g"></script>
+  <script src="assets/cities.js?v=20261212g"></script>
+  <script src="assets/user-store.js?v=20261212g"></script>
   <script>
   (function(){
     'use strict';
@@ -772,8 +784,122 @@
       }
       initBirth();
     })();
+
+    /* ---------- 今日星象：月相 + 行运对本命盘（2026-12-12） ---------- */
+    (function(){
+      var box = $('transitBox');
+      if(!box || !window.ASTRO) return;
+      var now = new Date();
+      var prof = (window.UserStore && window.UserStore.getProfile) ? window.UserStore.getProfile() : null;
+      var lat = (prof && prof.lat != null) ? prof.lat : 39.9;
+      var lng = (prof && prof.lng != null) ? prof.lng : 116.4;
+      var transit;
+      try{
+        transit = window.ASTRO.computeNatal(now.getFullYear(), now.getMonth()+1, now.getDate(),
+          now.getHours() + now.getMinutes()/60, lat, lng);
+      }catch(eT){ return; }
+      function planet(chart, key){
+        return chart.planets.filter(function(p){ return p.key === key; })[0] || null;
+      }
+      var tSun = planet(transit,'sun'), tMoon = planet(transit,'moon');
+      var html = '';
+      /* 月相 */
+      if(tSun && tMoon){
+        var elong = ((tMoon.lon - tSun.lon) % 360 + 360) % 360;
+        var phases = [
+          ['新月','适合许愿和开新局，先把意图写下来。'],
+          ['眉月','新月后的第一步，适合小步推进、收集资源。'],
+          ['上弦月','适合做决定、破局，阻力出现是正常的。'],
+          ['盈凸月','接近圆满，适合调整细节、耐心打磨。'],
+          ['满月','情绪和结果都到高点，适合收获，也适合放下。'],
+          ['亏凸月','适合分享经验、复盘，把学到的说出来。'],
+          ['下弦月','适合清理和原谅，腾出空间。'],
+          ['残月','适合休息和收尾，别在疲惫时开新局。']
+        ];
+        var pi = Math.floor(((elong + 22.5) % 360) / 45);
+        var illum = Math.round((1 - Math.cos(elong * Math.PI / 180)) / 2 * 100);
+        html += '<div class="transit-moon"><span class="phase">' + phases[pi][0] + '</span>'
+          + '月亮在' + tMoon.sign + '座 · 照亮 ' + illum + '%<br>' + phases[pi][1] + '</div>';
+      }
+      /* 行运对本命 */
+      var py = prof && parseInt(prof.year,10), pm = prof && parseInt(prof.month,10), pd = prof && parseInt(prof.day,10);
+      if(py && pm && pd){
+        var natal = null;
+        try{
+          natal = window.ASTRO.computeNatal(py, pm, pd,
+            (prof.hour == null || prof.hour < 0) ? 12 : prof.hour, lat, lng);
+        }catch(eN){}
+        if(natal){
+          var ASPECTS = [
+            { deg:0, name:'合相', nature:'conj' },
+            { deg:60, name:'六合', nature:'harm' },
+            { deg:90, name:'刑相', nature:'hard' },
+            { deg:120, name:'三合', nature:'harm' },
+            { deg:180, name:'冲相', nature:'hard' }
+          ];
+          var COPY = {
+            sun:{ conj:'今天你的存在感和意志同向，适合把想做的事推到台前。',
+                  harm:'顺风的一天，借力比用力划算。',
+                  hard:'容易和权威或自己的计划较劲，先确认方向再加速。' },
+            moon:{ conj:'情绪和直觉贴得很近，今天的感受值得当真。',
+                   harm:'心情顺，适合照顾人也适合被照顾。',
+                   hard:'情绪容易被小事勾起，先睡一觉再回复重要消息。' },
+            mercury:{ conj:'脑子转得快，适合谈判、写作、把话说清。',
+                      harm:'沟通顺畅，适合发那条一直没发的消息。',
+                      hard:'容易误读语气，重要文件多看一遍再发。' },
+            venus:{ conj:'好感和审美在线，适合约会、买喜欢的东西、夸人。',
+                    harm:'关系里有甜味，适合修复小别扭。',
+                    hard:'容易为面子花钱或迁就，先问自己是不是真想要。' },
+            mars:{ conj:'行动力拉满，也容易上头，把劲用在正事上。',
+                   harm:'有干劲且不冲动，适合攻坚。',
+                   hard:'火气来得快，争执先降温，开车慢一点。' }
+          };
+          var natalPoints = ['sun','moon','venus','mars'].map(function(k){
+            var p = planet(natal, k);
+            return p ? { key:k, name:p.name, lon:p.lon } : null;
+          }).filter(Boolean);
+          natalPoints.push({ key:'asc', name:'上升点', lon:natal.asc.lon });
+          var hits = [];
+          ['sun','moon','mercury','venus','mars'].forEach(function(k){
+            var tp = planet(transit, k);
+            if(!tp) return;
+            var orbMax = (k === 'moon') ? 6 : 3;
+            natalPoints.forEach(function(np){
+              var diff = Math.abs(tp.lon - np.lon) % 360;
+              if(diff > 180) diff = 360 - diff;
+              ASPECTS.forEach(function(a){
+                var orb = Math.abs(diff - a.deg);
+                if(orb <= orbMax) hits.push({ tp:tp, np:np, aspect:a, orb:orb });
+              });
+            });
+          });
+          hits.sort(function(x,y){ return x.orb - y.orb; });
+          hits = hits.slice(0, 3);
+          if(hits.length){
+            html += hits.map(function(h){
+              return '<div class="transit-line"><b>行运' + h.tp.name + h.aspect.name + '本命' + h.np.name + '</b>'
+                + '（容许度 ' + h.orb.toFixed(1) + '°）——' + COPY[h.tp.key][h.aspect.nature] + '</div>';
+            }).join('');
+          } else {
+            html += '<div class="transit-line">今天行运与你的本命盘没有紧密相位——星象安静的一天，按自己的节奏走。</div>';
+          }
+        }
+      } else {
+        html += '<div class="transit-line">在<a href="user.html">「我的」</a>填好出生日期，这里会算出今天行运对你本命盘的影响——哪颗星正照着你。</div>';
+      }
+      /* 东方对照 */
+      try{
+        if(window.LUNAR && window.LUNAR.solar2lunar){
+          var info = window.LUNAR.solar2lunar(now.getFullYear(), now.getMonth()+1, now.getDate());
+          if(info && info.gzDay){
+            html += '<p class="transit-fusion">东方对照：今日 <b>' + info.gzDay + '日</b>，宜忌见「每日宜忌」。西方的星说情绪，东方的历说时机——两边都顺的日子，放手去做。</p>';
+          }
+        }
+      }catch(eL){}
+      box.innerHTML = html;
+    })();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212f"></script>
+  <script src="assets/site-util.js?v=20261212g"></script>
 </body>
 </html>
