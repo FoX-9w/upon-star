@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212c">
+  <link rel="stylesheet" href="assets/base.css?v=20261212d">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -299,15 +299,15 @@
   </footer>
 
   <script src="assets/lib/astronomy-engine/astronomy.browser.min.js?v=20260914g"></script>
-  <script src="assets/cards/astro-engine.js?v=20261212c"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212c"></script>
-  <script src="assets/cards/tarot-plain.js?v=20261212c"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212c"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212c"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212c"></script>
-  <script src="assets/cards/lots-data.js?v=20261212c"></script>
-  <script src="assets/cities.js?v=20261212c"></script>
-  <script src="assets/user-store.js?v=20261212c"></script>
+  <script src="assets/cards/astro-engine.js?v=20261212d"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212d"></script>
+  <script src="assets/cards/tarot-plain.js?v=20261212d"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212d"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212d"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212d"></script>
+  <script src="assets/cards/lots-data.js?v=20261212d"></script>
+  <script src="assets/cities.js?v=20261212d"></script>
+  <script src="assets/user-store.js?v=20261212d"></script>
   <script>
   (function(){
     'use strict';
@@ -344,6 +344,14 @@
       return (x ^ (x >>> 16)) >>> 0;
     }
     var psW = mixSeed(ps, 0x57455354); /* 'WEST'：西方塔罗独立种子 */
+
+    /* 留人闭环：今日打卡（连续天数），印记解锁才提示 */
+    if (window.UserStore && window.UserStore.touchStreak) {
+      var stRes = window.UserStore.touchStreak();
+      if (stRes.newSeals && stRes.newSeals.length && window.UserStore.toast) {
+        window.UserStore.toast(stRes.newSeals.map(function (d) { return { t: '印记解锁 · ' + d.name, s: d.desc }; }));
+      }
+    }
     var uid = (typeof US.getUid === 'function') ? US.getUid() : '';
     if (uid) {
       var b1 = $('uidBadgeCard'), b2 = $('uidBadgeQian');
@@ -396,6 +404,12 @@
           '<div class="cc-pos ' + (upright ? 'up' : '') + '">' + posLabel + ' · ' + esc(card.name) + '</div>' +
           '<div class="cc-kw">一句话：' + esc(key) + '</div>' +
           '<div class="cc-detail">' + esc(card.detail || key) + '</div>';
+        /* 入册：翻开每日一牌进塔罗收藏册 */
+        if (window.UserStore && window.UserStore.collect && card.id) {
+          var cr = window.UserStore.collect('tarot', card.id);
+          var lines = window.UserStore.collectToastLines('塔罗', [card.nameCn || card.name], cr);
+          if (lines.length) window.UserStore.toast(lines);
+        }
       }
       var dc = $('dailyCard');
       dc.addEventListener('click', function(){ dc.classList.add('flipped'); reveal(); });
@@ -530,6 +544,13 @@
         '<div class="g-name">' + esc(gua.name) + '卦<span class="g-sym">' + esc(gua.symbol || '') + '</span></div>' +
         '<div class="g-guaci">' + esc(gua.guaci) + '</div>' +
         '<div class="g-line">' + lines.join('<br>') + '</div>';
+      /* 入册：每日一卦进六十四卦册（自动展示，静默入册） */
+      if (window.UserStore && window.UserStore.collect && gua.id) {
+        var gr = window.UserStore.collect('gua', gua.id);
+        if (gr.newSeals && gr.newSeals.length && window.UserStore.toast) {
+          window.UserStore.toast(gr.newSeals.map(function (d) { return { t: '印记解锁 · ' + d.name, s: d.desc }; }));
+        }
+      }
     })();
 
     /* ---------- 每日宜忌·黄历 ---------- */
@@ -753,6 +774,6 @@
     })();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212c"></script>
+  <script src="assets/site-util.js?v=20261212d"></script>
 </body>
 </html>

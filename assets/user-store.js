@@ -72,6 +72,190 @@
     return h >>> 0;
   }
 
+  /* =========================================================
+     收藏册 + 连续打卡 + 印记（2026-12-12 留人闭环）
+     收藏：塔罗 78 张（id m00–m21 大阿尔克那，w/c/s/p 四花色各 14）
+           六十四卦（id 为 YIJING.guas 下标 0–63）
+     连续：当天看过今日指引（主页 / 今日页）算一天，断了清零，最长保留
+     印记：集齐一套 / 连续满 7·30·100 天解锁，只做荣誉，不改任何概率
+     全部仅存本浏览器 localStorage，与档案/记录同一隐私口径
+     ========================================================= */
+  var CK = 'uponstar_collection_v1';
+  var SK = 'uponstar_streak_v1';
+  var EK = 'uponstar_seals_v1';
+  var TOTALS = { tarot: 78, gua: 64 };
+
+  var SEAL_DEFS = [
+    { key: 'major',     name: '大阿尔克那全集', desc: '集齐 22 张大阿尔克那' },
+    { key: 'suit-w',    name: '权杖全集',       desc: '集齐 14 张权杖' },
+    { key: 'suit-c',    name: '圣杯全集',       desc: '集齐 14 张圣杯' },
+    { key: 'suit-s',    name: '宝剑全集',       desc: '集齐 14 张宝剑' },
+    { key: 'suit-p',    name: '星币全集',       desc: '集齐 14 张星币' },
+    { key: 'tarot78',   name: '塔罗全集',       desc: '集齐全部 78 张塔罗' },
+    { key: 'gua64',     name: '六十四卦全集',   desc: '集齐全部 64 卦' },
+    { key: 'streak7',   name: '七日印记',       desc: '连续 7 天来看今日指引' },
+    { key: 'streak30',  name: '卅日印记',       desc: '连续 30 天来看今日指引' },
+    { key: 'streak100', name: '百日印记',       desc: '连续 100 天来看今日指引' }
+  ];
+
+  function readJSON(key, fallback) {
+    try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function writeJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+  function getCollection() {
+    var c = readJSON(CK, null);
+    if (!c || typeof c !== 'object') c = {};
+    if (!c.tarot || typeof c.tarot !== 'object') c.tarot = {};
+    if (!c.gua || typeof c.gua !== 'object') c.gua = {};
+    return c;
+  }
+  function getSeals() {
+    var s = readJSON(EK, null);
+    return (s && typeof s === 'object') ? s : {};
+  }
+  function countKeys(obj) { var n = 0; for (var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) n++; } return n; }
+  function collectionCounts() {
+    var c = getCollection();
+    return {
+      tarot: { count: countKeys(c.tarot), total: TOTALS.tarot },
+      gua:   { count: countKeys(c.gua),   total: TOTALS.gua }
+    };
+  }
+
+  // 检查并写入新解锁的印记，返回新解锁的定义数组
+  function checkSeals() {
+    var c = getCollection();
+    var seals = getSeals();
+    var streak = readJSON(SK, null) || {};
+    var best = streak.best || 0;
+    function suitCount(prefix) {
+      var n = 0;
+      for (var id in c.tarot) { if (id.charAt(0) === prefix) n++; }
+      return n;
+    }
+    var earned = {
+      'major':     suitCount('m') >= 22,
+      'suit-w':    suitCount('w') >= 14,
+      'suit-c':    suitCount('c') >= 14,
+      'suit-s':    suitCount('s') >= 14,
+      'suit-p':    suitCount('p') >= 14,
+      'tarot78':   countKeys(c.tarot) >= 78,
+      'gua64':     countKeys(c.gua) >= 64,
+      'streak7':   best >= 7,
+      'streak30':  best >= 30,
+      'streak100': best >= 100
+    };
+    var fresh = [];
+    SEAL_DEFS.forEach(function (def) {
+      if (earned[def.key] && !seals[def.key]) {
+        seals[def.key] = Date.now();
+        fresh.push(def);
+      }
+    });
+    if (fresh.length) writeJSON(EK, seals);
+    return fresh;
+  }
+
+  // 入册：kind 'tarot' | 'gua'，ids 数组。返回新入册 id、当前计数、新印记
+  function collectMany(kind, ids) {
+    var total = TOTALS[kind] || 0;
+    var c = getCollection();
+    var bucket = c[kind] || (c[kind] = {});
+    var newIds = [];
+    (ids || []).forEach(function (id) {
+      if (id == null) return;
+      id = String(id);
+      if (!bucket[id]) { bucket[id] = Date.now(); newIds.push(id); }
+    });
+    if (newIds.length) writeJSON(CK, c);
+    return {
+      newIds: newIds,
+      count: countKeys(bucket),
+      total: total,
+      newSeals: newIds.length ? checkSeals() : []
+    };
+  }
+  function collect(kind, id) { return collectMany(kind, [id]); }
+
+  function dayStr(d) {
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function getStreak() {
+    var s = readJSON(SK, null);
+    if (!s || typeof s !== 'object') s = { last: '', count: 0, best: 0 };
+    // 昨天之前断的，当前连续视为 0（最长保留）
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var alive = (s.last === dayStr(new Date())) || (s.last === dayStr(y));
+    return { last: s.last || '', count: alive ? (s.count || 0) : 0, best: s.best || 0, alive: alive };
+  }
+  // 今日打卡：同一天重复调用无副作用
+  function touchStreak() {
+    var today = dayStr(new Date());
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var yesterday = dayStr(y);
+    var s = readJSON(SK, null);
+    if (!s || typeof s !== 'object') s = { last: '', count: 0, best: 0 };
+    var isNewDay = s.last !== today;
+    if (isNewDay) {
+      s.count = (s.last === yesterday) ? (s.count || 0) + 1 : 1;
+      s.last = today;
+      if (s.count > (s.best || 0)) s.best = s.count;
+      writeJSON(SK, s);
+    }
+    return {
+      count: s.count || 0,
+      best: s.best || 0,
+      isNewDay: isNewDay,
+      newSeals: isNewDay ? checkSeals() : []
+    };
+  }
+
+  /* ---------- 入册提示（toast，样式在 base.css .us-toast） ---------- */
+  var toastEl = null, toastTimer = null;
+  function toast(lines) {
+    try {
+      if (!lines || !lines.length || typeof document === 'undefined') return;
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'us-toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        toastEl.addEventListener('click', function () { hideToast(); });
+        document.body.appendChild(toastEl);
+      }
+      toastEl.innerHTML = lines.map(function (ln) {
+        if (typeof ln === 'string') return '<div class="us-toast-line">' + ln + '</div>';
+        return '<div class="us-toast-line"><b>' + (ln.t || '') + '</b>' +
+               (ln.s ? '<span>' + ln.s + '</span>' : '') + '</div>';
+      }).join('');
+      // 强制重排后加 .show，确保过渡生效
+      void toastEl.offsetWidth;
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 3800);
+    } catch (e) {}
+  }
+  function hideToast() {
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (toastEl) toastEl.classList.remove('show');
+  }
+  // 把 collectMany / touchStreak 的结果拼成提示行（新入册 + 新印记）
+  function collectToastLines(kindLabel, names, res) {
+    var lines = [];
+    if (res && res.newIds && res.newIds.length) {
+      var label = (names && names.length) ? names.join('、') : (res.newIds.length + ' 张');
+      lines.push({ t: '新入册 · ' + label, s: kindLabel + '已集 ' + res.count + ' / ' + res.total });
+    }
+    (res && res.newSeals || []).forEach(function (def) {
+      lines.push({ t: '印记解锁 · ' + def.name, s: def.desc });
+    });
+    return lines;
+  }
+
   window.UserStore = {
     getProfile: getProfile,
     setProfile: setProfile,
@@ -79,6 +263,16 @@
     addRecord: addRecord,
     getUid: getUid,
     personalSeed: personalSeed,
+    collect: collect,
+    collectMany: collectMany,
+    getCollection: getCollection,
+    collectionCounts: collectionCounts,
+    touchStreak: touchStreak,
+    getStreak: getStreak,
+    getSeals: getSeals,
+    SEAL_DEFS: SEAL_DEFS,
+    toast: toast,
+    collectToastLines: collectToastLines,
     MAX: MAX
   };
 })();

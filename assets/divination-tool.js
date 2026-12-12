@@ -631,6 +631,20 @@
           });
         }
       }catch(eU){}
+      /* 入册：塔罗提问抽到的牌进收藏册（雷诺曼暂不入册） */
+      try{
+        if(window.UserStore && typeof window.UserStore.collectMany === 'function' && cur().key === 'tarot' && selected.length){
+          var ids = selected.map(function(ci){ return DATA.cards[ci] && DATA.cards[ci].id; });
+          var res = window.UserStore.collectMany('tarot', ids);
+          if(res.newIds.length){
+            var idToName = {};
+            selected.forEach(function(ci){ var c = DATA.cards[ci]; if(c) idToName[c.id] = c.nameCn || c.name || c.id; });
+            var names = res.newIds.map(function(id){ return idToName[id] || id; });
+            var lines = window.UserStore.collectToastLines('塔罗', names, res);
+            if(lines.length) window.UserStore.toast(lines);
+          }
+        }
+      }catch(eC){}
     }
 
     // 刷新 / 回到本页时自动恢复上一次的解读结果（分享连结 #r= 优先）

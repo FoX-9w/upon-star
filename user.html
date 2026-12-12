@@ -7,13 +7,39 @@
   <meta name="description" content="保存你的人格类型与生辰，自动留存最近 10 次运势记录，自主对比每月每日的能量走向。">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212c">
+  <link rel="stylesheet" href="assets/base.css?v=20261212d">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
     .tool-hero h1{font-size:clamp(2.4rem,7vw,4rem);margin:8px 0 6px;color:var(--text);}
     .tool-hero .lead{font-family:var(--font-serif);color:var(--text-dim);max-width:600px;margin:0 auto;line-height:1.85;}
     .privacy-note{text-align:center;font-family:var(--font-serif);font-size:.78rem;color:var(--text-dim);font-style:italic;margin-top:var(--space-md);}
+    /* 收藏册 + 印记（留人闭环） */
+    .loop-line{font-family:var(--font-serif);color:var(--text-dim);font-size:.95rem;line-height:1.9;text-align:center;}
+    .loop-line b{color:var(--gold-light);font-weight:600;}
+    .seal-wall{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:var(--space-sm);}
+    .seal-chip{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-align:center;
+      font-family:var(--font-serif);font-size:.82rem;color:var(--text-dim);opacity:.55;}
+    .seal-chip small{display:block;font-size:.68rem;letter-spacing:.04em;}
+    .seal-chip.earned{border-color:var(--gold);color:var(--gold-light);opacity:1;background:rgba(200,164,92,.08);}
+    .album-group{font-family:var(--font-serif);color:var(--gold-light);font-size:.95rem;margin:var(--space-md) 0 var(--space-sm);}
+    .album-group span{color:var(--text-dim);font-size:.82rem;}
+    .album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px;}
+    .album-tile{border:1px solid var(--line);border-radius:8px;padding:6px 4px 8px;text-align:center;background:rgba(255,255,255,.015);}
+    .album-tile img{width:100%;aspect-ratio:3/5;object-fit:cover;border-radius:5px;display:block;}
+    .album-tile .ph{width:100%;aspect-ratio:3/5;border-radius:5px;display:grid;place-items:center;
+      color:var(--text-dim);font-family:var(--font-decor);font-size:1.1rem;opacity:.5;
+      background:repeating-linear-gradient(45deg,rgba(200,164,92,.05) 0 6px,transparent 6px 12px);}
+    .album-tile .nm{font-family:var(--font-serif);font-size:.76rem;color:var(--text);margin-top:6px;line-height:1.4;}
+    .album-tile.locked{opacity:.45;}
+    .album-tile.locked .nm{color:var(--text-dim);}
+    .gua-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;}
+    .gua-tile{border:1px solid var(--line);border-radius:8px;padding:10px 4px;text-align:center;opacity:.45;}
+    .gua-tile .sym{font-size:1.05rem;letter-spacing:.14em;color:var(--text-dim);line-height:1.3;}
+    .gua-tile .nm{font-family:var(--font-serif);font-size:.82rem;color:var(--text-dim);margin-top:2px;}
+    .gua-tile.earned{opacity:1;border-color:rgba(200,164,92,.55);background:rgba(200,164,92,.06);}
+    .gua-tile.earned .sym{color:var(--gold-light);}
+    .gua-tile.earned .nm{color:var(--text);}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
   </style>
   <link rel="canonical" href="https://upon-star.com/user.html">
@@ -44,7 +70,7 @@
     <section class="tool-hero">
       <div class="kicker">My Profile · 我的档案</div>
       <h1>我的</h1>
-      <p class="lead">保存你的人格类型与生辰，运势解读会随你而变；最近 10 次抽签与翻牌记录自动留存，方便你跨日、跨月看清自己的能量走向。</p>
+      <p class="lead">保存你的人格类型与生辰，运势解读会随你而变；抽到的牌与卦自动入收藏册，连续来看今日指引攒印记，最近 10 次记录留存对比。</p>
     </section>
 
     <section class="user-wrap">
@@ -115,6 +141,25 @@
         <h3 class="panel-h">最近记录（最多 10 条）</h3>
         <div class="rec-list" id="recList"></div>
       </div>
+
+      <!-- 连续打卡 + 印记 -->
+      <div class="user-card">
+        <h3 class="panel-h">连续与印记</h3>
+        <p class="loop-line" id="loopLine"></p>
+        <div class="seal-wall" id="sealWall"></div>
+      </div>
+
+      <!-- 塔罗收藏册 -->
+      <div class="user-card">
+        <h3 class="panel-h">塔罗收藏册</h3>
+        <div id="tarotAlbum"></div>
+      </div>
+
+      <!-- 六十四卦册 -->
+      <div class="user-card">
+        <h3 class="panel-h">六十四卦册</h3>
+        <div id="guaAlbum"></div>
+      </div>
     </section>
 
     <p class="privacy-note">隐私说明：你的档案与记录仅保存在当前浏览器本地（localStorage），不上传任何服务器，也不会写入 Cookie。换设备或清缓存会丢失，建议重要结论自行截图留存。</p>
@@ -129,9 +174,11 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考。所有计算均在您的设备本地完成。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/cities.js?v=20261212c"></script>
-  <script src="assets/user-store.js?v=20261212c"></script>
-  <script src="assets/cards/mbti-data.js?v=20261212c"></script>
+  <script src="assets/cities.js?v=20261212d"></script>
+  <script src="assets/user-store.js?v=20261212d"></script>
+  <script src="assets/cards/mbti-data.js?v=20261212d"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212d"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212d"></script>
   <script>
   (function(){
     'use strict';
@@ -240,9 +287,71 @@
       renderProfile(); renderRecords();
     });
 
+    /* ---------- 收藏册 + 连续 + 印记 ---------- */
+    function renderLoop(){
+      if(!US || !US.collectionCounts) return;
+      var counts = US.collectionCounts();
+      var st = US.getStreak ? US.getStreak() : { count:0, best:0 };
+      var line = document.getElementById('loopLine');
+      if(line){
+        line.innerHTML = (st.count > 0
+          ? '连续第 <b>' + st.count + '</b> 天'
+          : '还没开始连续打卡，去看<a href="today.html">今日指引</a>') +
+          ' · 最长 <b>' + st.best + '</b> 天 · 塔罗已集 <b>' + counts.tarot.count + '</b>/' + counts.tarot.total +
+          ' · 六十四卦 <b>' + counts.gua.count + '</b>/' + counts.gua.total;
+      }
+      var wall = document.getElementById('sealWall');
+      if(wall && US.SEAL_DEFS){
+        var seals = US.getSeals ? US.getSeals() : {};
+        wall.innerHTML = US.SEAL_DEFS.map(function(def){
+          var at = seals[def.key];
+          return '<div class="seal-chip' + (at ? ' earned' : '') + '">' + esc(def.name) +
+            '<small>' + (at ? fmtDate(at).slice(0,10) + ' 解锁' : esc(def.desc)) + '</small></div>';
+        }).join('');
+      }
+    }
+    function renderTarotAlbum(){
+      var box = document.getElementById('tarotAlbum');
+      if(!box || !window.TAROT || !US || !US.getCollection) return;
+      var got = US.getCollection().tarot;
+      var groups = [
+        { name:'大阿尔克那', cards: window.TAROT.cards.filter(function(c){ return c.arcana === 'major'; }) },
+        { name:'权杖', cards: window.TAROT.cards.filter(function(c){ return c.suit === 'wands'; }) },
+        { name:'圣杯', cards: window.TAROT.cards.filter(function(c){ return c.suit === 'cups'; }) },
+        { name:'宝剑', cards: window.TAROT.cards.filter(function(c){ return c.suit === 'swords'; }) },
+        { name:'星币', cards: window.TAROT.cards.filter(function(c){ return c.suit === 'pentacles'; }) }
+      ];
+      box.innerHTML = groups.map(function(g){
+        var n = g.cards.filter(function(c){ return got[c.id]; }).length;
+        var tiles = g.cards.map(function(c){
+          if(got[c.id]){
+            return '<div class="album-tile"><img src="' + esc(c.img) + '" alt="' + esc(c.nameCn || c.name) + '" loading="lazy">' +
+              '<div class="nm">' + esc(c.nameCn || c.name) + '</div></div>';
+          }
+          return '<div class="album-tile locked"><div class="ph">?</div>' +
+            '<div class="nm">' + esc(c.nameCn || c.name) + '</div></div>';
+        }).join('');
+        return '<h4 class="album-group">' + g.name + ' <span>' + n + ' / ' + g.cards.length + '</span></h4>' +
+          '<div class="album-grid">' + tiles + '</div>';
+      }).join('');
+    }
+    function renderGuaAlbum(){
+      var box = document.getElementById('guaAlbum');
+      if(!box || !window.YIJING || !US || !US.getCollection) return;
+      var got = US.getCollection().gua;
+      var tiles = window.YIJING.guas.map(function(g){
+        var earned = !!got[g.id];
+        return '<div class="gua-tile' + (earned ? ' earned' : '') + '">' +
+          '<div class="sym">' + esc(g.symbol || '') + '</div>' +
+          '<div class="nm">' + esc(g.name) + '卦</div></div>';
+      }).join('');
+      box.innerHTML = '<div class="gua-grid">' + tiles + '</div>';
+    }
+
     loadForm(); renderProfile(); renderRecords();
+    renderLoop(); renderTarotAlbum(); renderGuaAlbum();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212c"></script>
+  <script src="assets/site-util.js?v=20261212d"></script>
 </body>
 </html>

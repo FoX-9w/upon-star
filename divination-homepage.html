@@ -11,7 +11,7 @@
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" as="image" href="assets/hero-bg.webp?v=20260914g" fetchpriority="high">
-  <link rel="stylesheet" href="assets/base.css?v=20261212c">
+  <link rel="stylesheet" href="assets/base.css?v=20261212d">
   <style>
   /* ============================================================
      首页（divination-homepage.html = 全站唯一首页 / 英雄页）
@@ -162,6 +162,14 @@
   .hm-today-cta{max-width:1040px;margin:var(--space-lg) auto 0;text-align:center;}
   .hm-today-note{font-family:var(--font-serif);color:var(--text-dim);
     font-size:.84rem;margin:var(--space-sm) 0 0;letter-spacing:.04em;line-height:1.8;}
+
+  /* 留人闭环：连续天数 + 收藏进度 */
+  .hm-loop{max-width:1040px;margin:var(--space-md) auto 0;text-align:center;
+    font-family:var(--font-serif);color:var(--text-dim);font-size:.88rem;letter-spacing:.05em;line-height:1.8;}
+  .hm-loop:empty{display:none;}
+  .hm-loop b{color:var(--gold-light);font-weight:600;}
+  .hm-loop a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(200,164,92,.4);}
+  .hm-loop a:hover{color:var(--gold-light);}
 
   /* ---------- 每日一签（每日限一次，与 today.html 同签同源） ---------- */
   .hm-qian{grid-column:1/-1;}
@@ -351,6 +359,8 @@
           </article>
         </div>
 
+        <p class="hm-loop hm-rise" id="hmLoop"></p>
+
         <div class="hm-today-cta hm-rise">
           <a class="btn btn--solid" href="today.html">进入今日指引</a>
           <p class="hm-today-note">每日一牌 · 每日运势 · 每日一卦 · 每日宜忌 · 每日一签 · 本命星盘</p>
@@ -512,12 +522,12 @@
   </footer>
 
   <!-- 今日内容的数据源（与 today.html 同一套：种子 = hash(日期 + 专属印记)，同一访客两页一致，不同访客各自不同） -->
-  <script src="assets/cards/tarot-data.js?v=20261212c"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212c"></script>
-  <script src="assets/cards/lots-data.js?v=20261212c"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212c"></script>
-  <script src="assets/user-store.js?v=20261212c"></script>
-  <script src="assets/site-util.js?v=20261212c"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212d"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212d"></script>
+  <script src="assets/cards/lots-data.js?v=20261212d"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212d"></script>
+  <script src="assets/user-store.js?v=20261212d"></script>
+  <script src="assets/site-util.js?v=20261212d"></script>
   <script>
   (function () {
     'use strict';
@@ -604,6 +614,8 @@
     var dateEl = $('hmDate');
     if (dateEl) dateEl.textContent = Y + ' 年 ' + M + ' 月 ' + D + ' 日 · 今天';
 
+    var loopNewSeals = []; /* 今日入册新解锁的印记，闭环条渲染时统一提示 */
+
     /* 每日一牌 */
     (function () {
       var T = window.TAROT;
@@ -623,13 +635,19 @@
       $('hmCardName').textContent = card.nameCn || '';
       $('hmCardPos').textContent = (upright ? '正位' : '逆位') + ' · ' + (card.name || '');
       $('hmCardBody').textContent = '「' + ((upright ? card.meaning : card.reversed) || '') + '」';
+      /* 入册：每日一牌进塔罗收藏册（主页自动展示，静默入册，印记才提示） */
+      if (US.collect && card.id) {
+        var cr = US.collect('tarot', card.id);
+        if (cr.newSeals && cr.newSeals.length) loopNewSeals = loopNewSeals.concat(cr.newSeals);
+      }
     })();
 
     /* 每日一卦 */
     (function () {
       var YJ = window.YIJING;
       if (!YJ || !YJ.guas) return;
-      var gua = YJ.guas[ps % YJ.total];
+      var gi = ps % YJ.total;
+      var gua = YJ.guas[gi];
       if (!gua) return;
       var bin = (gua.binary && gua.binary.length === 6) ? gua.binary : [0, 0, 0, 0, 0, 0];
       var svg = '<svg viewBox="0 0 200 300" role="img" aria-label="' + esc(gua.name) + '卦卦象">';
@@ -646,6 +664,28 @@
       $('hmGua').innerHTML = svg;
       $('hmGuaName').textContent = gua.name + '卦' + (gua.symbol ? ' ' + gua.symbol : '');
       $('hmGuaBody').textContent = gua.guaci || '';
+      /* 入册：每日一卦进六十四卦册 */
+      if (US.collect && gua.id) {
+        var gr = US.collect('gua', gua.id);
+        if (gr.newSeals && gr.newSeals.length) loopNewSeals = loopNewSeals.concat(gr.newSeals);
+      }
+    })();
+
+    /* ---------- 留人闭环：连续天数 + 收藏进度 ---------- */
+    (function () {
+      if (!US.touchStreak || !US.collectionCounts) return;
+      var st = US.touchStreak();
+      var counts = US.collectionCounts();
+      var el = $('hmLoop');
+      if (el) {
+        el.innerHTML = '连续第 <b>' + st.count + '</b> 天 · 塔罗已集 <b>' + counts.tarot.count + '</b>/' + counts.tarot.total +
+          ' · 六十四卦 <b>' + counts.gua.count + '</b>/' + counts.gua.total +
+          ' · <a href="user.html">我的收藏册</a>';
+      }
+      var seals = loopNewSeals.concat(st.newSeals || []);
+      if (seals.length && US.toast) {
+        US.toast(seals.map(function (d) { return { t: '印记解锁 · ' + d.name, s: d.desc }; }));
+      }
     })();
 
     /* 今日宜忌（建除十二神 · 民间择日传统） */
