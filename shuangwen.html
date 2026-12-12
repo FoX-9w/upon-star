@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>双问一答 · Upon Star</title>
+  <meta name="description" content="一个问题，两种语言：同时抽一张塔罗、起一卦梅花，东西并置，融合判语。Upon Star 文化研究与心理探索参考。">
+  <meta property="og:title" content="双问一答 · Upon Star">
+  <meta property="og:description" content="同一问题，西方抽牌，东方起卦">
+  <meta property="og:type" content="website">
+  <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/base.css?v=20261212p">
+  <style>
+    .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
+    .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
+    .tool-hero h1{font-size:clamp(2.4rem,7vw,4rem);margin:8px 0 6px;color:var(--text);}
+    .tool-hero .lead{font-family:var(--font-serif);color:var(--text-dim);max-width:640px;margin:0 auto;line-height:1.85;}
+    .question-row{max-width:640px;margin:var(--space-lg) auto 0;text-align:center;}
+    .question-row input{width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);
+      border-radius:12px;color:var(--text);font-family:var(--font-serif);font-size:1rem;padding:13px 16px;text-align:center;}
+    .question-row input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,164,92,.18);}
+    .cast-btn{background:transparent;border:1px solid var(--gold);border-radius:999px;color:var(--gold-light);
+      font-family:var(--font-serif);font-size:1.05rem;padding:13px 48px;cursor:pointer;transition:.25s;margin-top:var(--space-md);}
+    .cast-btn:hover{background:rgba(200,164,92,.1);}
+    .dual-grid{max-width:880px;margin:var(--space-lg) auto 0;display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    @media (max-width:700px){ .dual-grid{grid-template-columns:1fr;} }
+    .dual-panel{border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center;background:rgba(200,164,92,.03);}
+    .dual-panel .side{font-family:var(--font-decor);font-size:.68rem;letter-spacing:.26em;color:var(--gold-dim);text-transform:uppercase;}
+    .dual-panel h3{font-family:var(--font-serif);color:var(--text);font-size:1.3rem;margin:8px 0 4px;}
+    .dual-panel .sub{font-family:var(--font-serif);color:var(--text-dim);font-size:.88rem;}
+    .dual-panel img.card{width:150px;border-radius:10px;margin:14px auto 6px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.45);}
+    .dual-panel img.card.rev{transform:rotate(180deg);}
+    .dual-panel .gsym{font-size:2.6rem;color:var(--gold-light);letter-spacing:.1em;margin:12px 0 2px;}
+    .dual-panel .keywords{font-family:var(--font-serif);color:var(--gold-light);margin-top:8px;line-height:1.8;}
+    .dual-panel .detail{font-family:var(--font-serif);color:var(--text);line-height:1.9;text-align:left;margin-top:10px;font-size:.94rem;}
+    .hex-stack{display:flex;flex-direction:column;gap:5px;max-width:170px;margin:14px auto 6px;}
+    .hex-line{display:flex;align-items:center;gap:8px;}
+    .hex-line .bar{height:9px;background:var(--gold-light);border-radius:2px;flex:1;}
+    .hex-line.yin .bar{flex:0 0 42%;}
+    .hex-line.yin .gap{flex:1;}
+    .hex-line.dyn .bar{background:#d98a5f;}
+    .hex-line .pos{font-family:var(--font-serif);font-size:.72rem;color:var(--text-dim);width:2.2em;text-align:left;}
+    .fusion-verdict{max-width:880px;margin:18px auto 0;border:1px solid rgba(200,164,92,.5);border-radius:16px;
+      padding:22px 26px;background:rgba(200,164,92,.06);text-align:center;}
+    .fusion-verdict .v-title{font-family:var(--font-serif);color:var(--gold-light);font-size:1.25rem;letter-spacing:.14em;}
+    .fusion-verdict .v-text{font-family:var(--font-serif);color:var(--text);line-height:1.95;margin-top:8px;text-align:left;}
+  </style>
+</head>
+<body class="theme-fusion cat-fusion">
+  <div class="sacred-light" aria-hidden="true"></div>
+
+  <header class="site-nav">
+    <a class="brand" href="divination-homepage.html">Upon Star<small>UPON STAR</small></a>
+    <nav class="nav-tabs" aria-label="分类导航">
+      <a href="east.html">东方</a>
+      <a href="west.html">西方</a>
+      <a href="fusion.html" class="active">融合</a>
+      <a href="mbti.html">人格</a>
+      <a href="pair.html">配对</a>
+      <a href="today.html">今日</a>
+      <a href="user.html">我的</a>
+    </nav></header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="面包屑"><a href="divination-homepage.html">首页</a> / <a href="fusion.html">融合</a> / 双问一答</nav>
+
+    <section class="tool-hero">
+      <div class="kicker">Two Tongues, One Answer</div>
+      <h1>双问一答</h1>
+      <p class="lead">一个问题，两种语言。西方抽一张塔罗，东方起一卦梅花——同一颗心问出去，看两边怎么答。同向是印证，反向是提醒你看分歧在哪里。</p>
+    </section>
+
+    <section aria-label="双问">
+      <div class="question-row">
+        <input type="text" id="questionInput" maxlength="60" placeholder="写下你的问题，或心中默念直接问">
+        <br>
+        <button type="button" class="cast-btn" id="castBtn">双问</button>
+      </div>
+      <div id="dualResult" aria-live="polite"></div>
+      <div class="journal-box" id="journalBox" hidden style="max-width:880px;margin-left:auto;margin-right:auto;">
+        <div class="journal-label">占卜日记 · 写一句你此刻的感受</div>
+        <textarea class="journal-input" id="journalInput" rows="2" maxlength="300" placeholder="例如：牌和卦都说等一等，那就等…"></textarea>
+        <div class="journal-row"><button type="button" class="btn" id="journalSave">存入日记</button><span class="journal-hint">存在本浏览器「我的」里，可回看修改</span></div>
+      </div>
+    </section>
+
+    <hr class="gold-line">
+
+    <section class="section">
+      <p class="disclaimer" style="text-align:center;max-width:680px;margin:0 auto;font-size:.85rem;">
+        免责声明：双问一答为文化研究与心理探索参考，牌与卦的象征倾向不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="links" aria-label="页脚导航">
+      <a href="about.html">关于</a>
+      <a href="faq.html">常见问题</a>
+      <a href="terms.html">条款</a>
+      <a href="privacy.html">隐私</a>
+      <a href="refund.html">费用</a>
+    </nav>
+    <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储您的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
+  </footer>
+
+  <script src="assets/cards/tarot-data.js?v=20261212p"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212p"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212p"></script>
+  <script src="assets/user-store.js?v=20261212p"></script>
+  <script>
+  (function(){
+    'use strict';
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function hashStr(s){
+      var h = 0x811c9dc5;
+      for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+      return h >>> 0;
+    }
+    function mulberry32(seed){
+      var a = seed >>> 0;
+      return function(){
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        var t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    /* 塔罗象征倾向（正位；逆位取反减半）——仅作同向/反向对照的粗略标尺 */
+    var MAJOR_VALENCE = [1,2,0,2,1,0,2,2,2,0,1,0,-1,-1,1,-2,-2,2,-1,2,1,2];
+    var SUIT_VALENCE = { wands:0.5, cups:0.5, swords:-0.5, pentacles:0.5 };
+    function tarotValence(card, reversed){
+      var v;
+      if(card.arcana === 'major') v = MAJOR_VALENCE[card.num] || 0;
+      else v = (SUIT_VALENCE[card.suit] || 0) + (card.num >= 11 ? 0.5 : 0);
+      return reversed ? -v / 2 : v;
+    }
+    var SHENG = { '木':'火','火':'土','土':'金','金':'水','水':'木' };
+    var KE = { '木':'土','土':'水','水':'火','火':'金','金':'木' };
+    var LINE_LABELS = ['初爻','二爻','三爻','四爻','五爻','上爻'];
+    var lastKey = null;
+
+    function cast(){
+      var q = $('questionInput').value.trim();
+      var rng = mulberry32(hashStr(q + '|' + Date.now()));
+      /* 西方：抽一张塔罗 */
+      var cards = window.TAROT.cards;
+      var card = cards[Math.floor(rng() * cards.length)];
+      var reversed = rng() < 0.25;
+      var tVal = tarotValence(card, reversed);
+      /* 东方：梅花报数起卦（数由同一问题种子生出） */
+      var n1 = 1 + Math.floor(rng() * 99);
+      var n2 = 1 + Math.floor(rng() * 99);
+      var TRI = window.YIJING.trigrams;
+      var upNum = n1 % 8 || 8, loNum = n2 % 8 || 8;
+      var dong = (n1 + n2) % 6 || 6;
+      var bin = TRI[loNum].lines.concat(TRI[upNum].lines);
+      var gua = window.YIJING.findByBinary(bin);
+      var changedBin = bin.slice(); changedBin[dong - 1] ^= 1;
+      var changed = window.YIJING.findByBinary(changedBin);
+      var ti = dong >= 4 ? TRI[loNum] : TRI[upNum];
+      var yong = dong >= 4 ? TRI[upNum] : TRI[loNum];
+      var rel, gVal;
+      if(ti.wx === yong.wx){ rel = '体用比和'; gVal = 1; }
+      else if(SHENG[yong.wx] === ti.wx){ rel = '用生体'; gVal = 2; }
+      else if(KE[ti.wx] === yong.wx){ rel = '体克用'; gVal = 0.5; }
+      else if(SHENG[ti.wx] === yong.wx){ rel = '体生用'; gVal = -0.5; }
+      else { rel = '用克体'; gVal = -2; }
+      var bh = window.YIJING_BAIHUA && window.YIJING_BAIHUA[gua.name];
+
+      var stack = '';
+      for(var i = 5; i >= 0; i--){
+        stack += '<div class="hex-line' + (bin[i] ? '' : ' yin') + (i === dong - 1 ? ' dyn' : '') + '">'
+          + (bin[i] ? '<div class="bar"></div>' : '<div class="bar"></div><div class="gap"></div><div class="bar"></div>')
+          + '<span class="pos">' + LINE_LABELS[i] + '</span></div>';
+      }
+
+      var westHtml = '<div class="dual-panel"><div class="side">West · Tarot</div>'
+        + '<h3>' + esc(card.nameCn) + (reversed ? ' · 逆位' : ' · 正位') + '</h3>'
+        + '<div class="sub">' + esc(card.name) + '</div>'
+        + (card.img ? '<img class="card' + (reversed ? ' rev' : '') + '" src="' + esc(card.img) + '" alt="' + esc(card.nameCn) + '">' : '')
+        + '<div class="keywords">' + esc(reversed ? card.reversed : card.meaning) + '</div>'
+        + '<div class="detail">' + esc(card.detail || '') + '</div></div>';
+
+      var eastHtml = '<div class="dual-panel"><div class="side">East · Meihua</div>'
+        + '<h3>' + esc(gua.name) + '卦 → ' + esc(changed.name) + '卦</h3>'
+        + '<div class="sub">报数 ' + n1 + ' / ' + n2 + ' · 动' + LINE_LABELS[dong - 1] + ' · ' + rel + '</div>'
+        + '<div class="hex-stack">' + stack + '</div>'
+        + '<div class="keywords">' + (bh && bh.theme ? esc(bh.theme) : esc(gua.guaci)) + '</div>'
+        + '<div class="detail">' + (bh && bh.text ? esc(bh.text) : esc(gua.guaci)) + '</div></div>';
+
+      var vTitle, vText;
+      var tDir = tVal > 0.25 ? 1 : (tVal < -0.25 ? -1 : 0);
+      var gDir = gVal > 0.25 ? 1 : (gVal < -0.25 ? -1 : 0);
+      if(tDir === 1 && gDir === 1){
+        vTitle = '东西同向 · 顺';
+        vText = '牌面与卦象都偏向顺势：西方说「' + (reversed ? card.reversed : card.meaning).split('、')[0] + '」，东方' + rel + '，事情对你有利。两边印证的时候，不必再问第三遍——把力气用在行动上。';
+      } else if(tDir === -1 && gDir === -1){
+        vTitle = '东西同警 · 慎';
+        vText = '牌与卦同时示警：西方指向「' + (reversed ? card.reversed : card.meaning).split('、')[0] + '」，东方' + rel + '，阻力真实存在。不是不能做，是现在硬推代价大——先处理那个最明显的障碍，再回来问。';
+      } else if(tDir !== 0 && gDir !== 0){
+        vTitle = '一顺一逆 · 看分歧';
+        vText = '两边意见不一致，这恰恰是最有信息量的结果：' + (tDir === 1
+          ? '塔罗偏顺（' + (reversed ? card.reversed : card.meaning).split('、')[0] + '），卦象偏逆（' + rel + '）——内心意愿是通的，外部条件还没跟上，差的是时机或资源。'
+          : '卦象偏顺（' + rel + '），塔罗偏逆（' + (reversed ? card.reversed : card.meaning).split('、')[0] + '）——外部条件其实可以，卡住的是你自己的状态或心结。')
+          + '分歧点，就是下一步该用力的地方。';
+      } else {
+        vTitle = '一明一暗 · 雾中';
+        vText = '一边给出了明确倾向，另一边暧昧不明。问题可能还没问到点子上，或者时机未到。把问题拆小、问具体，过几天再双问一次。';
+      }
+
+      $('dualResult').innerHTML =
+        (q ? '<p style="text-align:center;font-family:var(--font-serif);color:var(--text-dim);margin-top:var(--space-md);">「' + esc(q) + '」</p>' : '')
+        + '<div class="dual-grid">' + westHtml + eastHtml + '</div>'
+        + '<div class="fusion-verdict"><div class="v-title">' + vTitle + '</div><div class="v-text">' + esc(vText) + '</div></div>';
+
+      lastKey = null;
+      try{
+        if(window.UserStore){
+          if(window.UserStore.collect){
+            window.UserStore.collect('tarot', card.id);
+            window.UserStore.collect('gua', gua.id);
+          }
+          if(window.UserStore.addRecord){
+            lastKey = 'shuangwen-' + Date.now();
+            window.UserStore.addRecord({
+              key: lastKey, kind: '双问一答', title: '双问一答',
+              summary: (q ? q + ' · ' : '') + card.nameCn + (reversed ? '逆位' : '') + ' × ' + gua.name + '卦 · ' + vTitle,
+              at: Date.now()
+            });
+          }
+        }
+      }catch(eStore){}
+      $('journalBox').hidden = false;
+      $('journalInput').value = '';
+    }
+
+    $('castBtn').addEventListener('click', cast);
+    $('questionInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') cast(); });
+    $('journalSave').addEventListener('click', function(){
+      var input = $('journalInput');
+      var note = input.value.trim();
+      if(!note){ input.focus(); return; }
+      var ok = false;
+      try{
+        if(window.UserStore && lastKey && window.UserStore.updateRecordNote){
+          ok = window.UserStore.updateRecordNote(lastKey, note);
+        }
+      }catch(e){}
+      var btn = $('journalSave');
+      btn.textContent = ok ? '已存入日记 ✓' : '保存失败';
+      setTimeout(function(){ btn.textContent = '存入日记'; }, 1800);
+    });
+  })();
+  </script>
+  <script src="assets/site-util.js?v=20261212p"></script>
+</body>
+</html>
