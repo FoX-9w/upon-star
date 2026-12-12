@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212t">
+  <link rel="stylesheet" href="assets/base.css?v=20261212u">
   <style>
     /* ===== 塔罗工具专属样式（沿用 base.css 设计令牌）===== */
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
@@ -122,7 +122,7 @@
     .quick-verdict .qv-line{font-family:var(--font-serif);font-size:.92rem;line-height:1.8;color:var(--text);margin:8px 0;padding:10px 14px;background:rgba(8,8,14,.45);border-left:3px solid var(--gold);border-radius:6px;text-align:left;}
     .quick-verdict .qv-line b{color:var(--gold-light);font-family:var(--font-decor);letter-spacing:.08em;margin-right:6px;font-size:.78rem;}
   </style>
-  <link rel="stylesheet" href="assets/west-theme.css?v=20261212t">
+  <link rel="stylesheet" href="assets/west-theme.css?v=20261212u">
   <link rel="canonical" href="https://upon-star.com/tarot.html">
   <meta property="og:url" content="https://upon-star.com/tarot.html">
   <meta property="og:image" content="https://upon-star.com/assets/og-cover.jpg">
@@ -235,17 +235,17 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储您的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/cards/tarot-data.js?v=20261212t"></script>
-  <script src="assets/cards/tarot-plain.js?v=20261212t"></script>
-  <script src="assets/cards/lenormand-data.js?v=20261212t"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212u"></script>
+  <script src="assets/cards/tarot-plain.js?v=20261212u"></script>
+  <script src="assets/cards/lenormand-data.js?v=20261212u"></script>
   <script src="assets/lib/tarot-card-meanings/tarot-card-meanings.js?v=20260914g"></script>
-  <script src="assets/tablecloth.js?v=20261212t"></script>
-  <script src="assets/common-questions.js?v=20261212t"></script>
-  <script src="assets/question-classify.js?v=20261212t"></script>
-  <script src="assets/user-store.js?v=20261212t"></script>
-  <script src="assets/divination-tool.js?v=20261212t"></script>
-  <script src="assets/share.js?v=20261212t"></script>
-  <script src="assets/div-nav.js?v=20261212t"></script>
+  <script src="assets/tablecloth.js?v=20261212u"></script>
+  <script src="assets/common-questions.js?v=20261212u"></script>
+  <script src="assets/question-classify.js?v=20261212u"></script>
+  <script src="assets/user-store.js?v=20261212u"></script>
+  <script src="assets/divination-tool.js?v=20261212u"></script>
+  <script src="assets/share.js?v=20261212u"></script>
+  <script src="assets/div-nav.js?v=20261212u"></script>
   <script>
   (function(){
     'use strict';
@@ -266,11 +266,15 @@
           spreads: [
             { count: 1, label: '单张' },
             { count: 3, label: '三张时间线' },
+            { count: 5, label: '关系牌阵' },
+            { count: 7, label: '马蹄铁' },
             { count: 10, label: '凯尔特十字' }
           ],
           labels: {
             1:  ['本张牌'],
             3:  ['过去', '现在', '未来'],
+            5:  ['你', '对方', '关系现状', '阻碍', '走向'],
+            7:  ['过去', '现在', '隐藏影响', '障碍', '外部环境', '建议', '结果'],
             10: ['现状','挑战','过去','未来','上方影响','下方根基','建议','外部环境','希望与恐惧','最终结果']
           },
           enrich: function(card){
@@ -382,6 +386,6 @@
     drawBtn.addEventListener('click', draw);
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212t"></script>
+  <script src="assets/site-util.js?v=20261212u"></script>
 </body>
 </html>

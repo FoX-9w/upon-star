@@ -503,6 +503,43 @@
       return wrap;
     }
 
+    /* 影子牌（牌底）+ 精华牌（牌面数字和归约的大阿卡纳），仅塔罗 */
+    function buildShadowQuintBlock(){
+      var deck = cur();
+      if(!deck || deck.key !== 'tarot' || !selected.length) return null;
+      var shadowCi = null;
+      for(var i = deckOrder.length - 1; i >= 0; i--){
+        if(selected.indexOf(deckOrder[i]) < 0){ shadowCi = deckOrder[i]; break; }
+      }
+      var sum = 0;
+      selected.forEach(function(ci){
+        var c = DATA.cards[ci];
+        sum += (typeof c.num === 'number' ? c.num : 0);
+      });
+      while(sum > 22){
+        sum = String(sum).split('').reduce(function(s, ch){ return s + parseInt(ch, 10); }, 0);
+      }
+      var quintNum = sum === 22 ? 0 : sum;
+      var quint = DATA.cards.filter(function(c){ return c.arcana === 'major' && c.num === quintNum; })[0];
+      var shadow = shadowCi != null ? DATA.cards[shadowCi] : null;
+      if(!shadow && !quint) return null;
+      var wrap = document.createElement('div'); wrap.className = 'exp-block';
+      wrap.innerHTML = '<div class="exp-label">影子牌 · 精华牌</div>';
+      var body = document.createElement('div'); body.className = 'exp-body';
+      var html = '';
+      if(shadow){
+        html += '<div class="q-body"><b>影子牌「' + escapeHtml(shadow.nameCn || shadow.name) + '」</b>——牌堆最底下那张，是这件事没说出口的底色：'
+          + escapeHtml(shadow.meaning || '') + '。你没问的，可能正是它。</div>';
+      }
+      if(quint){
+        html += '<div class="q-body"><b>精华牌「' + escapeHtml(quint.nameCn || quint.name) + '」</b>——全部牌面数字相加归约而得，是整组牌的底噪主题：'
+          + escapeHtml(quint.meaning || '') + '。</div>';
+      }
+      body.innerHTML = html;
+      wrap.appendChild(body);
+      return wrap;
+    }
+
     function revealSummary(){
       var sm = document.querySelector('#readingText .exp-summary');
       if(sm) sm.classList.add('show');
@@ -545,6 +582,10 @@
       selected.forEach(function(ci, i){
         textCol.appendChild(buildMeaningBlock(ci, labels[i] || ('No.' + (i+1)), i === 0));
       });
+
+      // 影子牌 + 精华牌（总结之前）
+      var sqBlock = buildShadowQuintBlock();
+      if(sqBlock) textCol.appendChild(sqBlock);
 
       // 收尾：总体总结（逐牌解读之后，作为整段结果的总括）
       var summaryBlock = buildSummaryBlock();
