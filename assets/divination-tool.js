@@ -446,6 +446,7 @@
       body.innerHTML = (showShared && qText ? '<div class="q-quote">「' + escapeHtml(qText) + '」</div>' : '')
         + '<div class="q-lead">' + escapeHtml(leadText) + '</div>'
         + '<div class="q-body">' + escapeHtml(meaningText) + '</div>'
+        + (card.detail ? '<div class="q-detail" style="color:var(--text-dim);font-size:.92rem;line-height:1.85;margin-top:8px;">' + escapeHtml(card.detail) + '</div>' : '')
         + (showShared && guideText ? '<div class="q-guide">' + escapeHtml(guideText) + '</div>' : '');
       wrap.appendChild(body);
       return wrap;
@@ -731,16 +732,16 @@
           });
         }
       }catch(eU){}
-      /* 入册：塔罗提问抽到的牌进收藏册（雷诺曼暂不入册） */
+      /* 入册：塔罗 / 雷诺曼抽到的牌进收藏册 */
       try{
-        if(window.UserStore && typeof window.UserStore.collectMany === 'function' && cur().key === 'tarot' && selected.length){
+        if(window.UserStore && typeof window.UserStore.collectMany === 'function' && (cur().key === 'tarot' || cur().key === 'lenormand') && selected.length){
           var ids = selected.map(function(ci){ return DATA.cards[ci] && DATA.cards[ci].id; });
-          var res = window.UserStore.collectMany('tarot', ids);
+          var res = window.UserStore.collectMany(cur().key, ids);
           if(res.newIds.length){
             var idToName = {};
             selected.forEach(function(ci){ var c = DATA.cards[ci]; if(c) idToName[c.id] = c.nameCn || c.name || c.id; });
             var names = res.newIds.map(function(id){ return idToName[id] || id; });
-            var lines = window.UserStore.collectToastLines('塔罗', names, res);
+            var lines = window.UserStore.collectToastLines(cur().key === 'tarot' ? '塔罗' : '雷诺曼', names, res);
             if(lines.length) window.UserStore.toast(lines);
           }
         }

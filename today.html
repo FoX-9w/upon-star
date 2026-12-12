@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212y">
+  <link rel="stylesheet" href="assets/base.css?v=20261212z">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -311,16 +311,17 @@
   </footer>
 
   <script src="assets/lib/astronomy-engine/astronomy.browser.min.js?v=20260914g"></script>
-  <script src="assets/cards/astro-engine.js?v=20261212y"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212y"></script>
-  <script src="assets/cards/tarot-plain.js?v=20261212y"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212y"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212y"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212y"></script>
-  <script src="assets/cards/bazi-engine.js?v=20261212y"></script>
-  <script src="assets/cards/lots-data.js?v=20261212y"></script>
-  <script src="assets/cities.js?v=20261212y"></script>
-  <script src="assets/user-store.js?v=20261212y"></script>
+  <script src="assets/cards/astro-engine.js?v=20261212z"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212z"></script>
+  <script src="assets/cards/tarot-plain.js?v=20261212z"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212z"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212z"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212z"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212z"></script>
+  <script src="assets/cards/lots-data.js?v=20261212z"></script>
+  <script src="assets/cities.js?v=20261212z"></script>
+  <script src="assets/user-store.js?v=20261212z"></script>
+  <script src="assets/share-card.js?v=20261212z"></script>
   <script>
   (function(){
     'use strict';
@@ -980,12 +981,26 @@
         else { verdict = '东西平平'; vText = '两边都不推不阻——按自己的节奏走，今天的主角是你，不是天象。'; }
         html = '<div class="transit-moon" style="border:1px solid rgba(200,164,92,.5);border-radius:14px;padding:16px 20px;background:rgba(200,164,92,.06);">'
           + '<span class="phase">今日融合指数 ' + fusionIdx + '</span> ' + verdict + '<br>'
-          + '西方行运 ' + westScore + ' · 东方流日 ' + eastScore + '<br>' + vText + '</div>' + html;
+          + '西方行运 ' + westScore + ' · 东方流日 ' + eastScore + '<br>' + vText
+          + '<br><button type="button" class="btn" id="fusionShareBtn" style="margin-top:10px;">存成分享卡</button></div>' + html;
       }
       box.innerHTML = html;
+      var fsBtn = document.getElementById('fusionShareBtn');
+      if(fsBtn && window.ShareCard && typeof verdict !== 'undefined'){
+        fsBtn.addEventListener('click', function(){
+          var d = new Date();
+          window.ShareCard.download({
+            kicker: '今 日 融 合 指 数',
+            title: verdict + ' ' + fusionIdx,
+            lines: [ d.getFullYear() + ' 年 ' + (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日',
+              '西方行运 ' + westScore + ' · 东方流日 ' + eastScore, vText ],
+            filename: 'upon-star-today'
+          });
+        });
+      }
     })();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212y"></script>
+  <script src="assets/site-util.js?v=20261212z"></script>
 </body>
 </html>

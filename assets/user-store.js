@@ -98,7 +98,7 @@
   var CK = 'uponstar_collection_v1';
   var SK = 'uponstar_streak_v1';
   var EK = 'uponstar_seals_v1';
-  var TOTALS = { tarot: 78, gua: 64 };
+  var TOTALS = { tarot: 78, gua: 64, lenormand: 43 };
 
   var SEAL_DEFS = [
     { key: 'major',     name: '大阿尔克那全集', desc: '集齐 22 张大阿尔克那' },
@@ -108,6 +108,7 @@
     { key: 'suit-p',    name: '星币全集',       desc: '集齐 14 张星币' },
     { key: 'tarot78',   name: '塔罗全集',       desc: '集齐全部 78 张塔罗' },
     { key: 'gua64',     name: '六十四卦全集',   desc: '集齐全部 64 卦' },
+    { key: 'lenormand43', name: '雷诺曼全集',   desc: '集齐全部 43 张雷诺曼' },
     { key: 'streak7',   name: '七日印记',       desc: '连续 7 天来看今日指引' },
     { key: 'streak30',  name: '卅日印记',       desc: '连续 30 天来看今日指引' },
     { key: 'streak100', name: '百日印记',       desc: '连续 100 天来看今日指引' }
@@ -125,6 +126,7 @@
     if (!c || typeof c !== 'object') c = {};
     if (!c.tarot || typeof c.tarot !== 'object') c.tarot = {};
     if (!c.gua || typeof c.gua !== 'object') c.gua = {};
+    if (!c.lenormand || typeof c.lenormand !== 'object') c.lenormand = {};
     return c;
   }
   function getSeals() {
@@ -136,7 +138,8 @@
     var c = getCollection();
     return {
       tarot: { count: countKeys(c.tarot), total: TOTALS.tarot },
-      gua:   { count: countKeys(c.gua),   total: TOTALS.gua }
+      gua:   { count: countKeys(c.gua),   total: TOTALS.gua },
+      lenormand: { count: countKeys(c.lenormand), total: TOTALS.lenormand }
     };
   }
 
@@ -159,6 +162,7 @@
       'suit-p':    suitCount('p') >= 14,
       'tarot78':   countKeys(c.tarot) >= 78,
       'gua64':     countKeys(c.gua) >= 64,
+      'lenormand43': countKeys(c.lenormand) >= 43,
       'streak7':   best >= 7,
       'streak30':  best >= 30,
       'streak100': best >= 100
@@ -215,8 +219,21 @@
     var s = readJSON(SK, null);
     if (!s || typeof s !== 'object') s = { last: '', count: 0, best: 0 };
     var isNewDay = s.last !== today;
+    var graceUsed = false;
     if (isNewDay) {
-      s.count = (s.last === yesterday) ? (s.count || 0) + 1 : 1;
+      var two = new Date(); two.setDate(two.getDate() - 2);
+      var dayBefore = dayStr(two);
+      var graceReady = !s.graceAt || (Date.now() - s.graceAt) >= 7 * 86400000;
+      if (s.last === yesterday) {
+        s.count = (s.count || 0) + 1;
+      } else if (s.last === dayBefore && s.count > 0 && graceReady) {
+        /* 补签：漏一天自动补上，每 7 天一次，不改任何概率 */
+        s.count = (s.count || 0) + 2;
+        s.graceAt = Date.now();
+        graceUsed = true;
+      } else {
+        s.count = 1;
+      }
       s.last = today;
       if (s.count > (s.best || 0)) s.best = s.count;
       writeJSON(SK, s);
@@ -225,6 +242,7 @@
       count: s.count || 0,
       best: s.best || 0,
       isNewDay: isNewDay,
+      graceUsed: graceUsed,
       newSeals: isNewDay ? checkSeals() : []
     };
   }

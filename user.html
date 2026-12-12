@@ -7,7 +7,7 @@
   <meta name="description" content="保存你的人格类型与生辰，自动留存最近 60 次运势记录，自主对比每月每日的能量走向。">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212y">
+  <link rel="stylesheet" href="assets/base.css?v=20261212z">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -194,6 +194,7 @@
       <div class="user-card">
         <h3 class="panel-h">六十四卦册</h3>
         <div id="guaAlbum"></div>
+        <div id="lenormandAlbum"></div>
       </div>
     </section>
 
@@ -209,14 +210,16 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考。所有计算均在您的设备本地完成。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/cities.js?v=20261212y"></script>
-  <script src="assets/user-store.js?v=20261212y"></script>
-  <script src="assets/cards/mbti-data.js?v=20261212y"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212y"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212y"></script>
-  <script src="assets/cards/bazi-engine.js?v=20261212y"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212y"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212y"></script>
+  <script src="assets/cities.js?v=20261212z"></script>
+  <script src="assets/user-store.js?v=20261212z"></script>
+  <script src="assets/cards/mbti-data.js?v=20261212z"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212z"></script>
+  <script src="assets/cards/lenormand-data.js?v=20261212z"></script>
+  <script src="assets/share-card.js?v=20261212z"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212z"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212z"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212z"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212z"></script>
   <script>
   (function(){
     'use strict';
@@ -438,7 +441,8 @@
           ? '连续第 <b>' + st.count + '</b> 天'
           : '还没开始连续打卡，去看<a href="today.html">今日指引</a>') +
           ' · 最长 <b>' + st.best + '</b> 天 · 塔罗已集 <b>' + counts.tarot.count + '</b>/' + counts.tarot.total +
-          ' · 六十四卦 <b>' + counts.gua.count + '</b>/' + counts.gua.total;
+          ' · 六十四卦 <b>' + counts.gua.count + '</b>/' + counts.gua.total +
+          (counts.lenormand ? ' · 雷诺曼 <b>' + counts.lenormand.count + '</b>/' + counts.lenormand.total : '');
       }
       var wall = document.getElementById('sealWall');
       if(wall && US.SEAL_DEFS){
@@ -474,6 +478,23 @@
         return '<h4 class="album-group">' + g.name + ' <span>' + n + ' / ' + g.cards.length + '</span></h4>' +
           '<div class="album-grid">' + tiles + '</div>';
       }).join('');
+    }
+    function renderLenormandAlbum(){
+      var box = document.getElementById('lenormandAlbum');
+      if(!box || !window.LENORMAND || !US || !US.getCollection) return;
+      var got = US.getCollection().lenormand || {};
+      var cards = window.LENORMAND.cards;
+      var n = cards.filter(function(c){ return got[c.id]; }).length;
+      var tiles = cards.map(function(c){
+        if(got[c.id]){
+          return '<div class="album-tile"><img src="' + esc(c.img) + '" alt="' + esc(c.nameCn || c.name) + '" loading="lazy">' +
+            '<div class="nm">' + esc(c.nameCn || c.name) + '</div></div>';
+        }
+        return '<div class="album-tile locked"><div class="ph">?</div>' +
+          '<div class="nm">' + esc(c.nameCn || c.name) + '</div></div>';
+      }).join('');
+      box.innerHTML = '<h4 class="album-group">雷诺曼 <span>' + n + ' / ' + cards.length + '</span></h4>' +
+        '<div class="album-grid">' + tiles + '</div>';
     }
     function renderGuaAlbum(){
       var box = document.getElementById('guaAlbum');
@@ -612,9 +633,9 @@
     }
 
     loadForm(); renderProfile(); renderRecords(); renderMirror(); renderBirthSection();
-    renderLoop(); renderTarotAlbum(); renderGuaAlbum();
+    renderLoop(); renderTarotAlbum(); renderGuaAlbum(); renderLenormandAlbum();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212y"></script>
+  <script src="assets/site-util.js?v=20261212z"></script>
 </body>
 </html>
