@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212p">
+  <link rel="stylesheet" href="assets/base.css?v=20261212q">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -180,10 +180,13 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/cards/bazi-engine.js?v=20261212p"></script>
-  <script src="assets/cities.js?v=20261212p"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212q"></script>
+  <script src="assets/cities.js?v=20261212q"></script>
   <script src="assets/lib/astronomy-engine/astronomy.browser.min.js?v=20260914g"></script>
-  <script src="assets/cards/astro-engine.js?v=20261212p"></script>
+  <script src="assets/cards/astro-engine.js?v=20261212q"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212q"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212q"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212q"></script>
   <script>
   (function(){
     'use strict';
@@ -328,25 +331,87 @@
       return html;
     }
 
-    function renderSummary(bazi, natal){
-      var sun=natal.planets[0], moon=natal.planets[1];
-      var dayGan=bazi.dayGan, dayWx=B.WUXING_GAN[dayGan];
-      var sunWx={火:'火',土:'土',风:'木',水:'水'}[sun.sign.wx]; // 顺势映射
-      // 元素对照
+    function renderSummary(bazi, natal, birth){
+      var sun=natal.planets.filter(function(p){return p.key==='sun';})[0] || natal.planets[0];
+      var moon=natal.planets.filter(function(p){return p.key==='moon';})[0] || natal.planets[1];
+      var venus=natal.planets.filter(function(p){return p.key==='venus';})[0];
       var elementMap={'火':'火','土':'土','风':'木','水':'水'};
+      var SHENG={'木':'火','火':'土','土':'金','金':'水','水':'木'};
+      var KE={'木':'土','土':'水','水':'火','火':'金','金':'木'};
+      function agree(eastWx, westWx){
+        if(eastWx===westWx) return {score:100, label:'同根'};
+        if(SHENG[eastWx]===westWx || SHENG[westWx]===eastWx) return {score:80, label:'相生'};
+        if(KE[eastWx]===westWx || KE[westWx]===eastWx) return {score:45, label:'相克'};
+        return {score:65, label:'各表一枝'};
+      }
+      var groups=[
+        {name:'核心自我', east:'日主「'+bazi.dayGan+'」属'+B.WUXING_GAN[bazi.dayGan], eastWx:B.WUXING_GAN[bazi.dayGan],
+         west:'太阳'+sun.sign.name+'座（'+sun.sign.wx+'相）', westWx:elementMap[sun.sign.wx],
+         note:'你是谁——东方看日主，西方看太阳。'},
+        {name:'情感世界', east:'月柱「'+bazi.pillars[1].gan+bazi.pillars[1].zhi+'」月干属'+B.WUXING_GAN[bazi.pillars[1].gan], eastWx:B.WUXING_GAN[bazi.pillars[1].gan],
+         west:'月亮'+moon.sign.name+'座（'+moon.sign.wx+'相）', westWx:elementMap[moon.sign.wx],
+         note:'你怎么感受——东方看月令，西方看月亮。'},
+        {name:'亲密关系', east:'日支「'+bazi.pillars[2].zhi+'」夫妻宫属'+B.WUXING_ZHI[bazi.pillars[2].zhi], eastWx:B.WUXING_ZHI[bazi.pillars[2].zhi],
+         west:venus?('金星'+venus.sign.name+'座（'+venus.sign.wx+'相）'):'金星—', westWx:venus?elementMap[venus.sign.wx]:'土',
+         note:'你怎么爱——东方看夫妻宫，西方看金星。'},
+        {name:'外在形象', east:'时柱「'+bazi.pillars[3].gan+bazi.pillars[3].zhi+'」时干属'+B.WUXING_GAN[bazi.pillars[3].gan], eastWx:B.WUXING_GAN[bazi.pillars[3].gan],
+         west:'上升'+natal.asc.sign.name+'座（'+natal.asc.sign.wx+'相）', westWx:elementMap[natal.asc.sign.wx],
+         note:'别人先看到的你——东方看时柱，西方看上升。'}
+      ];
+      var totalScore=0;
+      var rows=groups.map(function(g){
+        var a=agree(g.eastWx, g.westWx);
+        totalScore+=a.score;
+        return '<div style="padding:10px 0;border-bottom:1px dashed rgba(200,164,92,.3);">'
+          +'<strong style="color:var(--gold-light);">'+g.name+'</strong> · '+a.label+'（'+a.score+'）<br>'
+          +'东方：'+g.east+'　|　西方：'+g.west+'<br>'
+          +'<span style="color:var(--text-dim);font-size:.86rem;">'+g.note+'</span></div>';
+      }).join('');
+      var consistency=Math.round(totalScore/groups.length);
+      var tier=consistency>=85?'东西同根':consistency>=70?'大体同向':consistency>=55?'互为补充':'张力明显';
+      var tierText=consistency>=85?'两套体系对你的描述高度一致——你是一个内外统一的人，东西方只是换了说法。'
+        :consistency>=70?'两边大体同向，细节处各有侧重，拼起来更完整。'
+        :consistency>=55?'两边各说一半：东方讲你的时序格局，西方讲你的原型面具，合看才是全貌。'
+        :'两边张力明显——你身上有互相拉扯的力量，这不是坏事，是你一生的磨合功课。';
+
+      /* 本命牌 × 本命卦 */
+      var quad='';
+      try{
+        if(birth && window.TAROT && window.YIJING && window.LUNAR){
+          var digits=String(birth.y)+String(birth.m).padStart(2,'0')+String(birth.d).padStart(2,'0');
+          var sum=digits.split('').reduce(function(s,c){return s+parseInt(c,10);},0);
+          while(sum>22){ sum=String(sum).split('').reduce(function(s,c){return s+parseInt(c,10);},0); }
+          var cardNum=sum===22?0:sum;
+          var card=window.TAROT.cards.filter(function(c){return c.arcana==='major' && c.num===cardNum;})[0];
+          var lunar=window.LUNAR.solar2lunar(birth.y,birth.m,birth.d);
+          var ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+          var TRI=window.YIJING.trigrams;
+          var hourZhiNum=Math.floor(((birth.h+1)%24)/2)+1;
+          var upperSum=ZHI.indexOf(lunar.gzYear.charAt(1))+1+lunar.lMonth+lunar.lDay;
+          var tot=upperSum+hourZhiNum;
+          var bin=TRI[tot%8||8].lines.concat(TRI[upperSum%8||8].lines);
+          var gua=window.YIJING.findByBinary(bin);
+          if(card && gua){
+            quad='<div style="padding:10px 0;">'
+              +'<strong style="color:var(--gold-light);">本命牌 × 本命卦</strong><br>'
+              +'西方本命牌「'+card.nameCn+'」——'+card.meaning+'<br>'
+              +'东方本命卦「'+gua.name+'卦」'+gua.symbol+'——上'+gua.upperNature+'下'+gua.lowerNature+'<br>'
+              +'<span style="color:var(--text-dim);font-size:.86rem;">牌是西方给你的原型，卦是东方给你的底色。</span></div>';
+          }
+        }
+      }catch(eQuad){}
+
+      var wxCount=B.countWuXing(bazi.pillars);
       var astroWx={火:0,土:0,风:0,水:0};
       natal.planets.forEach(function(p){astroWx[p.sign.wx]++;});
-
       var html='<div class="summary-box">';
-      html+='<h4>东西对照</h4>';
-      html+='<strong>日主</strong>「'+dayGan+'」五行属<strong style="color:var(--gold-light);">'+dayWx+'</strong>；';
-      html+='<strong>太阳</strong>落<strong style="color:var(--gold-light);">'+sun.sign.name+'</strong>（'+sun.sign.wx+'相）；';
-      html+='两者同属'+((dayWx===elementMap[sun.sign.wx])?'<strong style="color:var(--gold-light);">同根</strong>':'不同属性')+'。<br>';
-      html+='<strong>月柱</strong>「'+bazi.pillars[1].gan+bazi.pillars[1].zhi+'」主早年；';
-      html+='<strong>月亮</strong>落<strong style="color:var(--gold-light);">'+moon.sign.name+'</strong>主本能反应。<br>';
-      html+='<strong>五行最弱</strong>：'+(['金','木','水','火','土'].filter(function(w){return (B.countWuXing(bazi.pillars)[w]||0)===0;}).join('、')||'无缺')+'；';
+      html+='<h4>东西对照 · 一致度 '+consistency+'（'+tier+'）</h4>';
+      html+='<p style="margin:4px 0 8px;">'+tierText+'</p>';
+      html+=rows;
+      html+=quad;
+      html+='<div style="padding-top:10px;"><strong>五行最弱</strong>：'+(['金','木','水','火','土'].filter(function(w){return (wxCount[w]||0)===0;}).join('、')||'无缺')+'；';
       html+='<strong>占星元素最少</strong>：'+(Object.keys(astroWx).filter(function(k){return astroWx[k]===0;}).map(function(k){return k+'相';}).join('、')||'四元素俱全')+'。<br>';
-      html+='八字看<strong>时序与格局</strong>（天干地支 / 大运），占星看<strong>原型与相位</strong>（行星 / 宫位）。两者并置，互为镜像。';
+      html+='八字看<strong>时序与格局</strong>，占星看<strong>原型与相位</strong>；牌与卦看<strong>象征与底色</strong>。四方并置，互为镜像。</div>';
       html+='</div>';
       return html;
     }
@@ -377,7 +442,7 @@
         html+=renderEast(bazi, wxCount);
         html+=renderWest(natal);
         html+='</div>';
-        html+=renderSummary(bazi, natal);
+        html+=renderSummary(bazi, natal, {y:y, m:mo, d:d, h:Math.floor(h)});
         html+='<p class="meta-note">公历 '+y+'/'+mo+'/'+d+' '+Math.floor(h)+':'+String(parseInt(miEl.value,10)).padStart(2,'0')+' · 纬 '+lat.toFixed(2)+'°N · 经 '+lng.toFixed(2)+'°E · 时区 UTC'+(tz>=0?('+'+tz):tz)+'（已换算本地经度 '+calcLng.toFixed(2)+'°）</p>';
         html+='</div>';
         document.getElementById('output').innerHTML=html;
@@ -387,6 +452,6 @@
     });
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212p"></script>
+  <script src="assets/site-util.js?v=20261212q"></script>
 </body>
 </html>
