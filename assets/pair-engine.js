@@ -191,17 +191,54 @@
     return x + '与' + y + '行';
   }
 
+  /* 纳音五行：六十甲子每两柱一纳音（甲子乙丑海中金起） */
+  var NAYIN_WX = ['金','火','木','土','金','火','水','土','金','木','水','土','火','木','水',
+                  '金','火','木','土','金','火','水','土','金','木','水','土','火','木','水'];
+  var GAN_LIST = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  var ZHI_LIST = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  var ANIMAL = { '子':'鼠','丑':'牛','寅':'虎','卯':'兔','辰':'龙','巳':'蛇','午':'马','未':'羊','申':'猴','酉':'鸡','戌':'狗','亥':'猪' };
+  function nayinWx(gan, zhi) {
+    for (var i = 0; i < 60; i++) {
+      if (GAN_LIST[i % 10] === gan && ZHI_LIST[i % 12] === zhi) return NAYIN_WX[Math.floor(i / 2)];
+    }
+    return null;
+  }
+  /* 生肖（年支）关系：三合/六合/六冲/相刑/相害 */
+  function zodiacRel(za, zb) {
+    if (za === zb) {
+      var selfXing = { '辰':1,'午':1,'酉':1,'亥':1 };
+      return selfXing[za] ? { name:'同生肖 · 自刑', score:62 } : { name:'同生肖', score:75 };
+    }
+    var sanhe = [['申','子','辰'],['亥','卯','未'],['寅','午','戌'],['巳','酉','丑']];
+    for (var i = 0; i < sanhe.length; i++) {
+      if (sanhe[i].indexOf(za) >= 0 && sanhe[i].indexOf(zb) >= 0) return { name:'三合', score:90 };
+    }
+    if (LIUHE[za] === zb) return { name:'六合', score:88 };
+    if (LIUCHONG[za] === zb) return { name:'六冲', score:45 };
+    var xing = [['子','卯'],['寅','巳'],['巳','申'],['寅','申'],['丑','戌'],['戌','未'],['丑','未']];
+    for (var j = 0; j < xing.length; j++) {
+      if ((xing[j][0] === za && xing[j][1] === zb) || (xing[j][0] === zb && xing[j][1] === za)) return { name:'相刑', score:50 };
+    }
+    var hai = [['子','未'],['丑','午'],['寅','巳'],['卯','辰'],['申','亥'],['酉','戌']];
+    for (var k = 0; k < hai.length; k++) {
+      if ((hai[k][0] === za && hai[k][1] === zb) || (hai[k][0] === zb && hai[k][1] === za)) return { name:'相害', score:55 };
+    }
+    return { name:'无冲合', score:70 };
+  }
+
   function wuxing(bA, bB) {
     if (!bA || !bB) return null;
     var B = global.BAZI || global.window && global.window.BAZI;
     var WG = B.WUXING_GAN, WZ = B.WUXING_ZHI;
     var gA0 = bA.pillars[0].gan, gB0 = bB.pillars[0].gan;       // 年干
+    var yzA = bA.pillars[0].zhi, yzB = bB.pillars[0].zhi;       // 年支（生肖）
     var dgA = bA.dayGan, dgB = bB.dayGan;                       // 日主
     var dzA = bA.pillars[2].zhi, dzB = bB.pillars[2].zhi;       // 日支
-    var wA0 = WG[gA0], wB0 = WG[gB0];
     var wdA = WG[dgA], wdB = WG[dgB];
 
-    var yearScore = relScore(B, wA0, wB0);
+    var zod = zodiacRel(yzA, yzB);
+    var naA = nayinWx(gA0, yzA), naB = nayinWx(gB0, yzB);
+    var nayinScore = (naA && naB) ? relScore(B, naA, naB) : 70;
     var dayScore = HE[dgA] === dgB ? 95 : relScore(B, wdA, wdB);
     var zhiScore = LIUHE[dzA] === dzB ? 86 : (LIUCHONG[dzA] === dzB ? 50 : 70);
 
@@ -216,15 +253,23 @@
     else if (sa === sb && ca[sa] > 2 && cb[sb] > 2) compScore = 60;
     else compScore = 74;
 
-    var idx = Math.round(yearScore * 0.25 + dayScore * 0.35 + zhiScore * 0.15 + compScore * 0.25);
+    var idx = Math.round(zod.score * 0.20 + nayinScore * 0.15 + dayScore * 0.30 + zhiScore * 0.15 + compScore * 0.20);
     var t = tierOf(idx);
     var text =
-      '年命五行：' + relText(wA0, wB0) + '；' +
+      '生肖：' + ANIMAL[yzA] + '与' + ANIMAL[yzB] + zod.name + '；' +
+      '纳音：' + (naA && naB ? relText(naA, naB) : '—') + '；' +
       '日主：' + (HE[dgA] === dgB ? '天干五合（' + dgA + dgB + '），天然吸引力强' : relText(wdA, wdB)) + '；' +
       '夫妻宫（日支）：' + (LIUHE[dzA] === dzB ? '六合，感情契合' : (LIUCHONG[dzA] === dzB ? '六冲，需多包容' : '无冲合，平稳')) + '；' +
       '五行分布：' + (compScore >= 85 ? '一方所旺恰补另一方所缺，互补性极佳' :
         compScore <= 62 ? '双方五行偏同，少了互补但也不冲' : '五行各有长短，可互相调和') + '。';
-    return { key: 'wuxing', name: '五行合婚缘', idx: idx, tier: t.tier, title: t.title, text: text };
+    return { key: 'wuxing', name: '八字合婚缘', idx: idx, tier: t.tier, title: t.title, text: text,
+      components: [
+        { name: '生肖（年支）', weight: '20%', idx: zod.score },
+        { name: '纳音五行', weight: '15%', idx: nayinScore },
+        { name: '日主', weight: '30%', idx: dayScore },
+        { name: '夫妻宫（日支）', weight: '15%', idx: zhiScore },
+        { name: '五行互补', weight: '20%', idx: compScore }
+      ] };
   }
 
   // ---------- 综合 ----------
