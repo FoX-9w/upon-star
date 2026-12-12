@@ -59,3 +59,6 @@ html,body{overflow-x:hidden;}
 }
 .category-hero{margin-bottom:0;}
 body.theme-east .section,body.theme-west .section,body.theme-fusion .section{padding-top:var(--space-lg);}
+
+/* 卡片已有照片头图，去掉符号/emoji 图标 */
+.feature-card .ico{display:none;}
