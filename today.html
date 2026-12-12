@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212g">
+  <link rel="stylesheet" href="assets/base.css?v=20261212h">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -311,15 +311,16 @@
   </footer>
 
   <script src="assets/lib/astronomy-engine/astronomy.browser.min.js?v=20260914g"></script>
-  <script src="assets/cards/astro-engine.js?v=20261212g"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212g"></script>
-  <script src="assets/cards/tarot-plain.js?v=20261212g"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212g"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212g"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212g"></script>
-  <script src="assets/cards/lots-data.js?v=20261212g"></script>
-  <script src="assets/cities.js?v=20261212g"></script>
-  <script src="assets/user-store.js?v=20261212g"></script>
+  <script src="assets/cards/astro-engine.js?v=20261212h"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212h"></script>
+  <script src="assets/cards/tarot-plain.js?v=20261212h"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212h"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212h"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212h"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212h"></script>
+  <script src="assets/cards/lots-data.js?v=20261212h"></script>
+  <script src="assets/cities.js?v=20261212h"></script>
+  <script src="assets/user-store.js?v=20261212h"></script>
   <script>
   (function(){
     'use strict';
@@ -887,12 +888,67 @@
       } else {
         html += '<div class="transit-line">在<a href="user.html">「我的」</a>填好出生日期，这里会算出今天行运对你本命盘的影响——哪颗星正照着你。</div>';
       }
-      /* 东方对照 */
+      /* 东方半边：今日流日十神 + 冲合生肖 + 节气（2026-12-12） */
       try{
         if(window.LUNAR && window.LUNAR.solar2lunar){
           var info = window.LUNAR.solar2lunar(now.getFullYear(), now.getMonth()+1, now.getDate());
           if(info && info.gzDay){
-            html += '<p class="transit-fusion">东方对照：今日 <b>' + info.gzDay + '日</b>，宜忌见「每日宜忌」。西方的星说情绪，东方的历说时机——两边都顺的日子，放手去做。</p>';
+            html += '<div class="transit-moon" style="margin-top:var(--space-lg);"><span class="phase">今日流日</span>'
+              + info.gzYear + '年 ' + info.gzMonth + '月 <b>' + info.gzDay + '日</b> · 农历' + info.IMonthCn + info.IDayCn + '</div>';
+            /* 节气：太阳黄经每 15° 一个节气 */
+            if(tSun){
+              var TERMS = ['春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒','立春','雨水','惊蛰'];
+              var lon = ((tSun.lon % 360) + 360) % 360;
+              var ti = Math.floor(lon / 15);
+              var nextDeg = (ti + 1) * 15 - lon;
+              var daysTo = Math.max(1, Math.round(nextDeg / 0.9856));
+              html += '<div class="transit-line">当前节气<b>' + TERMS[ti] + '</b>，距<b>' + TERMS[(ti+1)%24] + '</b>约 ' + daysTo + ' 天。'
+                + (daysTo <= 2 ? '节气交替前后，宜静不宜动，大事缓两天。' : '顺着时令的节奏走，比逆着省力。') + '</div>';
+            }
+            /* 流日十神：今日天干对日主 */
+            if(py && pm && pd && window.BAZI){
+              var bz = window.BAZI.compute(py, pm, pd, (prof.hour == null || prof.hour < 0) ? 12 : prof.hour, '');
+              var dayGan = bz.dayGan;
+              var todayGan = info.gzDay.charAt(0), todayZhi = info.gzDay.charAt(1);
+              var GAN_WX = window.BAZI.WUXING_GAN;
+              var YANG = { '甲':1,'丙':1,'戊':1,'庚':1,'壬':1 };
+              var SHENG = { '木':'火','火':'土','土':'金','金':'水','水':'木' };
+              var KE = { '木':'土','土':'水','水':'火','火':'金','金':'木' };
+              var meWx = GAN_WX[dayGan], tdWx = GAN_WX[todayGan];
+              var samePol = (!!YANG[dayGan]) === (!!YANG[todayGan]);
+              var god;
+              if(tdWx === meWx) god = samePol ? '比肩' : '劫财';
+              else if(SHENG[meWx] === tdWx) god = samePol ? '食神' : '伤官';
+              else if(KE[meWx] === tdWx) god = samePol ? '偏财' : '正财';
+              else if(KE[tdWx] === meWx) god = samePol ? '七杀' : '正官';
+              else god = samePol ? '偏印' : '正印';
+              var GOD_COPY = {
+                '比肩':'同类日。适合和同行、朋友并肩做事，竞争也摆在明面上，靠实力不靠运气。',
+                '劫财':'容易破财或被分走功劳的一天。借钱担保先缓缓，合作先把账算清。',
+                '食神':'有口福有灵感。适合创作、表达、吃顿好的，心情顺了事情就顺。',
+                '伤官':'才华外露也容易顶撞。适合展示作品，不适合和上级硬碰硬。',
+                '偏财':'机会日。适合谈合作、抓风口，意外之财可期，但别贪大。',
+                '正财':'正财日。适合谈薪资、签合同、处理账目，稳扎稳打有回报。',
+                '七杀':'压力日。任务和挑战压过来，适合攻坚，但别硬扛所有事，学会借力。',
+                '正官':'规矩日。适合办手续、见领导、定规则，按流程走最顺。',
+                '偏印':'适合钻研冷门学问、独处思考，灵感来自偏门处；注意别钻牛角尖。',
+                '正印':'贵人日。适合学习、求助长辈、签文件，有人愿意拉你一把。'
+              };
+              html += '<div class="transit-line"><b>今日' + todayGan + '对你的日主' + dayGan + '是「' + god + '」</b>——' + GOD_COPY[god] + '</div>';
+              /* 冲合生肖 */
+              var birthZhi = bz.pillars[0].zhi;
+              var CHONG = { '子':'午','午':'子','丑':'未','未':'丑','寅':'申','申':'寅','卯':'酉','酉':'卯','辰':'戌','戌':'辰','巳':'亥','亥':'巳' };
+              var HE = { '子':'丑','丑':'子','寅':'亥','亥':'寅','卯':'戌','戌':'卯','辰':'酉','酉':'辰','巳':'申','申':'巳','午':'未','未':'午' };
+              var ANIMAL = { '子':'鼠','丑':'牛','寅':'虎','卯':'兔','辰':'龙','巳':'蛇','午':'马','未':'羊','申':'猴','酉':'鸡','戌':'狗','亥':'猪' };
+              if(CHONG[birthZhi] === todayZhi){
+                html += '<div class="transit-line"><b>今日' + todayZhi + '冲你的生肖' + ANIMAL[birthZhi] + '</b>——变动多的一天，重要决定缓一缓，出行多留余量。</div>';
+              } else if(HE[birthZhi] === todayZhi){
+                html += '<div class="transit-line"><b>今日' + todayZhi + '与你的生肖' + ANIMAL[birthZhi] + '相合</b>——人缘顺，适合见人、谈事、求合作。</div>';
+              }
+            } else {
+              html += '<div class="transit-line">在<a href="user.html">「我的」</a>填好出生日期，这里会算出今日干支对你的日主是什么十神——今天宜攻还是宜守。</div>';
+            }
+            html += '<p class="transit-fusion">西方的星说情绪，东方的历说时机——两边都顺的日子，放手去做。</p>';
           }
         }
       }catch(eL){}
@@ -900,6 +956,6 @@
     })();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212g"></script>
+  <script src="assets/site-util.js?v=20261212h"></script>
 </body>
 </html>
