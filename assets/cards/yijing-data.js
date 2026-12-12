@@ -309,8 +309,22 @@ window.YIJING = (function () {
   // 这里只用于"六爻排盘"的纳甲简表，64卦
   // 为简化工具页输出，此处不直接实现纳甲；仅 64 卦基础信息
 
+  // 先天八卦数序三爻表（梅花易数/本命卦共用）：乾1 兑2 离3 震4 巽5 坎6 艮7 坤8
+  var TRIGRAMS = [
+    null,
+    { name: '干', nature: '天', wx: '金', lines: [1,1,1] },
+    { name: '兑', nature: '泽', wx: '金', lines: [1,1,0] },
+    { name: '离', nature: '火', wx: '火', lines: [1,0,1] },
+    { name: '震', nature: '雷', wx: '木', lines: [1,0,0] },
+    { name: '巽', nature: '风', wx: '木', lines: [0,1,1] },
+    { name: '坎', nature: '水', wx: '水', lines: [0,1,0] },
+    { name: '艮', nature: '山', wx: '土', lines: [0,0,1] },
+    { name: '坤', nature: '地', wx: '土', lines: [0,0,0] }
+  ];
+
   return {
     bagua: BAGUA,
+    trigrams: TRIGRAMS,
     guas: GUAS,
     total: GUAS.length,
     findByBinary: function (b6) {

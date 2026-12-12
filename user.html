@@ -7,7 +7,7 @@
   <meta name="description" content="保存你的人格类型与生辰，自动留存最近 60 次运势记录，自主对比每月每日的能量走向。">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212i">
+  <link rel="stylesheet" href="assets/base.css?v=20261212j">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -62,6 +62,7 @@
     .birth-inputs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:var(--space-sm);}
     .birth-inputs input{width:96px;background:rgba(8,8,14,.5);border:1px solid var(--line);border-radius:8px;
       color:var(--text);font-family:var(--font-serif);padding:9px 10px;text-align:center;}
+    .birth-tile .gsym{font-size:2.2rem;color:var(--gold-light);margin:10px 0 4px;letter-spacing:.1em;}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
   </style>
   <link rel="canonical" href="https://upon-star.com/user.html">
@@ -154,7 +155,7 @@
 
       <!-- 本命牌 · 流年牌 -->
       <div class="user-card">
-        <h3 class="panel-h">本命牌 · 流年牌</h3>
+        <h3 class="panel-h">本命牌 · 本命卦 · 流年</h3>
         <div id="birthCardBox"></div>
       </div>
 
@@ -208,12 +209,14 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考。所有计算均在您的设备本地完成。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/cities.js?v=20261212i"></script>
-  <script src="assets/user-store.js?v=20261212i"></script>
-  <script src="assets/cards/mbti-data.js?v=20261212i"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212i"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212i"></script>
-  <script src="assets/cards/bazi-engine.js?v=20261212i"></script>
+  <script src="assets/cities.js?v=20261212j"></script>
+  <script src="assets/user-store.js?v=20261212j"></script>
+  <script src="assets/cards/mbti-data.js?v=20261212j"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212j"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212j"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212j"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212j"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212j"></script>
   <script>
   (function(){
     'use strict';
@@ -371,6 +374,29 @@
         lines.push('牌面构成：' + suitLine + '。逆位占 <span class="hl">' + Math.round(totalRev / totalCards * 100) + '%</span>。');
       }
       if(topCat) lines.push('你最常问的是<span class="hl">' + (catLabels[topCat] || topCat) + '</span>（' + topCatN + ' 次）。');
+      /* 东方半边：卦的足迹 */
+      var guaRecs = readings.filter(function(r){ return r.deck === 'gua'; });
+      if(guaRecs.length){
+        var guaCount = {};
+        guaRecs.forEach(function(r){ (r.cards || []).forEach(function(id){ guaCount[id] = (guaCount[id] || 0) + 1; }); });
+        var topGuaId = null, topGuaN = 0;
+        Object.keys(guaCount).forEach(function(id){ if(guaCount[id] > topGuaN){ topGuaN = guaCount[id]; topGuaId = id; } });
+        var topGuaName = topGuaId;
+        if(window.YIJING && topGuaId){
+          var gg = window.YIJING.guas.filter(function(g){ return g.id === topGuaId; })[0];
+          if(gg) topGuaName = gg.name + '卦';
+        }
+        var dongCount = [0,0,0,0,0,0], dongTotal = 0;
+        guaRecs.forEach(function(r){ (r.dong || []).forEach(function(d){ if(d >= 1 && d <= 6){ dongCount[d-1]++; dongTotal++; } }); });
+        var eastLine = '东方起卦共 <span class="hl">' + guaRecs.length + '</span> 次';
+        if(topGuaId && topGuaN >= 2) eastLine += '，最常得<span class="hl">「' + esc(topGuaName) + '」</span>（' + topGuaN + ' 次）';
+        if(dongTotal >= 3){
+          var topDong = dongCount.indexOf(Math.max.apply(null, dongCount)) + 1;
+          var dongNames = ['初爻','二爻','三爻','四爻','五爻','上爻'];
+          eastLine += '，动爻最常落在<span class="hl">' + dongNames[topDong-1] + '</span>';
+        }
+        lines.push(eastLine + '。');
+      }
       var noted = readings.filter(function(r){ return r.note; }).length;
       lines.push(noted
         ? '你写了 <span class="hl">' + noted + '</span> 篇占卜日记。过段时间回看，验证当时的感受，是这面镜子最有用的地方。'
@@ -517,7 +543,54 @@
             + '人格牌「' + esc(pc ? pc.nameCn : '') + '」属<b>' + cardEl + '</b>（对应五行' + cardWx + '，风对应木取巽意）。' + rel + '</p>';
         }
       }catch(eBz){}
-      box.innerHTML = '<div class="birth-grid">' + tiles + '</div>' + fusion;
+      /* 本命卦 + 流年卦（梅花时间法：生辰农历年月日时起卦；流年以太岁年支逢生日） */
+      var guaHtml = '';
+      try{
+        if(window.LUNAR && window.YIJING && window.YIJING.trigrams){
+          var ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+          var TRI = window.YIJING.trigrams;
+          var lunar = window.LUNAR.solar2lunar(y, m, d);
+          var hourZhiNum = Math.floor((((hour == null || hour < 0) ? 12 : hour) + 1) % 24 / 2) + 1;
+          function castGua(yearZhiNum){
+            var upperSum = yearZhiNum + lunar.lMonth + lunar.lDay;
+            var total = upperSum + hourZhiNum;
+            var upNum = upperSum % 8 || 8, loNum = total % 8 || 8;
+            var dong = total % 6 || 6;
+            var bin = TRI[loNum].lines.concat(TRI[upNum].lines);
+            return { gua: window.YIJING.findByBinary(bin), dong: dong,
+                     ti: dong >= 4 ? TRI[loNum] : TRI[upNum] };
+          }
+          function guaTile(role, cast, framing){
+            if(!cast.gua) return '';
+            var bh = window.YIJING_BAIHUA && window.YIJING_BAIHUA[cast.gua.name];
+            return '<div class="birth-tile"><div class="role">' + role + '</div>'
+              + '<div class="gsym">' + esc(cast.gua.symbol) + '</div>'
+              + '<div class="nm">' + esc(cast.gua.name) + '卦</div>'
+              + '<div class="mean">' + framing + (bh && bh.theme ? '<br>' + esc(bh.theme) : '') + '</div></div>';
+          }
+          var birthGua = castGua(ZHI.indexOf(lunar.gzYear.charAt(1)) + 1);
+          var nowInfo = window.LUNAR.solar2lunar(thisYear, 6, 15);
+          var yearGua = castGua(ZHI.indexOf(nowInfo.gzYear.charAt(1)) + 1);
+          guaHtml = '<div class="birth-grid">' +
+            guaTile('本命卦 · Birth Gua', birthGua, '生辰起卦，一生的底色') +
+            guaTile(thisYear + ' 流年卦', yearGua, '太岁逢生日，今年的走向') +
+            '</div>';
+          var pc2 = majorByNum(personality);
+          if(pc2 && birthGua.gua){
+            var cardWx2 = ELEMENT_WX[MAJOR_ELEMENT[personality === 22 ? 0 : personality]];
+            var tiWx = birthGua.ti.wx;
+            var rel2;
+            if(cardWx2 === tiWx) rel2 = '同气——东西方对你的描述指向同一种力量。';
+            else if(WX_SHENG[cardWx2] === tiWx) rel2 = '本命牌生本命卦——你迎向世界的方式，滋养着你的底色。';
+            else if(WX_SHENG[tiWx] === cardWx2) rel2 = '本命卦生本命牌——你的底色在供养你外在的样子。';
+            else if(WX_KE[cardWx2] === tiWx) rel2 = '本命牌克本命卦——外在的你压着内在的底色，偶尔要放它出来透气。';
+            else rel2 = '本命卦克本命牌——内在底色与外在形象有张力，这正是你一生的磨合功课。';
+            guaHtml += '<p class="birth-fusion">中西对照：本命牌「' + esc(pc2.nameCn) + '」属<b>' + cardWx2 + '</b>，'
+              + '本命卦「' + esc(birthGua.gua.name) + '」体卦属<b>' + tiWx + '</b>——' + rel2 + '</p>';
+          }
+        }
+      }catch(eGua){}
+      box.innerHTML = '<div class="birth-grid">' + tiles + '</div>' + fusion + guaHtml;
     }
     function renderBirthSection(){
       var box = document.getElementById('birthCardBox');
@@ -542,6 +615,6 @@
     renderLoop(); renderTarotAlbum(); renderGuaAlbum();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212i"></script>
+  <script src="assets/site-util.js?v=20261212j"></script>
 </body>
 </html>

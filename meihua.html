@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212i">
+  <link rel="stylesheet" href="assets/base.css?v=20261212j">
   <style>
     /* ===== 梅花易数专属样式（沿用 base.css 设计令牌）===== */
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
@@ -148,11 +148,11 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储您的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/question-classify.js?v=20261212i"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212i"></script>
-  <script src="assets/cards/yijing-baihua.js?v=20261212i"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261212i"></script>
-  <script src="assets/user-store.js?v=20261212i"></script>
+  <script src="assets/question-classify.js?v=20261212j"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212j"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212j"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261212j"></script>
+  <script src="assets/user-store.js?v=20261212j"></script>
   <script>
   (function(){
     'use strict';
@@ -160,18 +160,8 @@
     function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
-    /* 先天八卦数：乾1 兑2 离3 震4 巽5 坎6 艮7 坤8（本站卦名以「干」代乾） */
-    var TRIGRAMS = [
-      null,
-      { name:'干', nature:'天', wx:'金', lines:[1,1,1] },
-      { name:'兑', nature:'泽', wx:'金', lines:[1,1,0] },
-      { name:'离', nature:'火', wx:'火', lines:[1,0,1] },
-      { name:'震', nature:'雷', wx:'木', lines:[1,0,0] },
-      { name:'巽', nature:'风', wx:'木', lines:[0,1,1] },
-      { name:'坎', nature:'水', wx:'水', lines:[0,1,0] },
-      { name:'艮', nature:'山', wx:'土', lines:[0,0,1] },
-      { name:'坤', nature:'地', wx:'土', lines:[0,0,0] }
-    ];
+    /* 先天八卦数表与 yijing-data.js 共用（乾1 兑2 离3 震4 巽5 坎6 艮7 坤8） */
+    var TRIGRAMS = window.YIJING.trigrams;
     var SHENG = { '木':'火','火':'土','土':'金','金':'水','水':'木' };
     var KE = { '木':'土','土':'水','水':'火','火':'金','金':'木' };
     var ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
@@ -351,6 +341,6 @@
     });
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212i"></script>
+  <script src="assets/site-util.js?v=20261212j"></script>
 </body>
 </html>
