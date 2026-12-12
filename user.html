@@ -7,7 +7,7 @@
   <meta name="description" content="保存你的人格类型与生辰，自动留存最近 60 次运势记录，自主对比每月每日的能量走向。">
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/base.css?v=20261212e">
+  <link rel="stylesheet" href="assets/base.css?v=20261212f">
   <style>
     .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
     .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
@@ -50,6 +50,18 @@
       border:1px solid var(--line);border-radius:8px;color:var(--text);
       font-family:var(--font-serif);font-size:.9rem;line-height:1.7;padding:8px 10px;resize:vertical;}
     .mirror-empty{font-family:var(--font-serif);color:var(--text-dim);line-height:1.85;}
+    /* 本命牌 · 流年牌 */
+    .birth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:var(--space-sm);}
+    .birth-tile{border:1px solid rgba(200,164,92,.45);border-radius:12px;padding:12px;text-align:center;background:rgba(200,164,92,.04);}
+    .birth-tile .role{font-family:var(--font-decor);font-size:.7rem;letter-spacing:.24em;color:var(--gold-dim);text-transform:uppercase;}
+    .birth-tile img{width:96px;aspect-ratio:3/5;object-fit:cover;border-radius:6px;margin:10px auto 8px;display:block;}
+    .birth-tile .nm{font-family:var(--font-display);color:var(--gold-light);font-size:1.15rem;}
+    .birth-tile .mean{font-family:var(--font-serif);color:var(--text-dim);font-size:.84rem;line-height:1.7;margin-top:4px;}
+    .birth-fusion{font-family:var(--font-serif);color:var(--text);line-height:1.9;margin-top:var(--space-md);text-align:center;}
+    .birth-fusion b{color:var(--gold-light);}
+    .birth-inputs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:var(--space-sm);}
+    .birth-inputs input{width:96px;background:rgba(8,8,14,.5);border:1px solid var(--line);border-radius:8px;
+      color:var(--text);font-family:var(--font-serif);padding:9px 10px;text-align:center;}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
   </style>
   <link rel="canonical" href="https://upon-star.com/user.html">
@@ -140,6 +152,12 @@
       <!-- 已存 MBTI 摘要 -->
       <div class="profile-summary" id="profileSummary" style="display:none;"></div>
 
+      <!-- 本命牌 · 流年牌 -->
+      <div class="user-card">
+        <h3 class="panel-h">本命牌 · 流年牌</h3>
+        <div id="birthCardBox"></div>
+      </div>
+
       <!-- 自主对比分析 -->
       <div class="user-card">
         <h3 class="panel-h">每月 / 每日对比分析</h3>
@@ -190,11 +208,12 @@
     <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考。所有计算均在您的设备本地完成。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
   </footer>
 
-  <script src="assets/cities.js?v=20261212e"></script>
-  <script src="assets/user-store.js?v=20261212e"></script>
-  <script src="assets/cards/mbti-data.js?v=20261212e"></script>
-  <script src="assets/cards/tarot-data.js?v=20261212e"></script>
-  <script src="assets/cards/yijing-data.js?v=20261212e"></script>
+  <script src="assets/cities.js?v=20261212f"></script>
+  <script src="assets/user-store.js?v=20261212f"></script>
+  <script src="assets/cards/mbti-data.js?v=20261212f"></script>
+  <script src="assets/cards/tarot-data.js?v=20261212f"></script>
+  <script src="assets/cards/yijing-data.js?v=20261212f"></script>
+  <script src="assets/cards/bazi-engine.js?v=20261212f"></script>
   <script>
   (function(){
     'use strict';
@@ -443,10 +462,86 @@
       box.innerHTML = '<div class="gua-grid">' + tiles + '</div>';
     }
 
-    loadForm(); renderProfile(); renderRecords(); renderMirror();
+    /* ---------- 本命牌 · 流年牌（Greer 法 + 八字对照） ---------- */
+    var MAJOR_ELEMENT = ['风','风','水','土','火','土','风','水','火','土','火','风','水','水','火','土','火','风','水','火','火','土'];
+    var ELEMENT_WX = { '风':'木', '火':'火', '水':'水', '土':'土' };
+    var WX_SHENG = { '木':'火', '火':'土', '土':'金', '金':'水', '水':'木' };
+    var WX_KE = { '木':'土', '土':'水', '水':'火', '火':'金', '金':'木' };
+    var ZHI_ANIMAL = { '子':'鼠','丑':'牛','寅':'虎','卯':'兔','辰':'龙','巳':'蛇','午':'马','未':'羊','申':'猴','酉':'鸡','戌':'狗','亥':'猪' };
+    function digitSum(n){ var s=0; String(n).split('').forEach(function(ch){ s += parseInt(ch,10) || 0; }); return s; }
+    function reduce22(n){ while(n > 22) n = digitSum(n); return n; }
+    function majorByNum(num){
+      if(!window.TAROT) return null;
+      var n = (num === 22) ? 0 : num;
+      return window.TAROT.cards.filter(function(c){ return c.arcana === 'major' && c.num === n; })[0] || null;
+    }
+    function birthTile(role, num, framing){
+      var c = majorByNum(num);
+      if(!c) return '';
+      return '<div class="birth-tile"><div class="role">' + role + '</div>'
+        + '<img src="' + esc(c.img) + '" alt="' + esc(c.nameCn) + '" loading="lazy">'
+        + '<div class="nm">' + esc(c.nameCn) + '</div>'
+        + '<div class="mean">' + framing + '<br>' + esc(c.meaning || '') + '</div></div>';
+    }
+    function renderBirthCards(y, m, d, hour){
+      var box = document.getElementById('birthCardBox');
+      if(!box) return;
+      var chain = [reduce22(digitSum(m + d + y))];
+      while(chain[chain.length-1] > 9) chain.push(digitSum(chain[chain.length-1]));
+      var personality = chain[0], soul = chain[chain.length-1];
+      var hidden = chain.length === 3 ? chain[1] : null;
+      var thisYear = new Date().getFullYear();
+      var yearCard = reduce22(digitSum(m + d + thisYear));
+      var universal = reduce22(digitSum(thisYear));
+      var tiles = birthTile('人格牌 · Personality', personality, '你迎向世界的方式');
+      if(hidden != null) tiles += birthTile('隐藏牌 · Hidden', hidden, '连接人格与灵魂的暗线');
+      if(soul !== personality) tiles += birthTile('灵魂牌 · Soul', soul, '一生反复回到的课题');
+      tiles += birthTile(thisYear + ' 流年牌', yearCard, '今年的主题（生日到生日）');
+      tiles += birthTile(thisYear + ' 宇宙年牌', universal, '所有人共享的年度主题');
+      var fusion = '';
+      try{
+        if(window.BAZI){
+          var bz = window.BAZI.compute(y, m, d, (hour == null || hour < 0) ? 12 : hour, '');
+          var dayGan = bz.dayGan, dayWx = window.BAZI.WUXING_GAN[dayGan];
+          var animal = ZHI_ANIMAL[bz.pillars[0].zhi] || '';
+          var cardEl = MAJOR_ELEMENT[personality === 22 ? 0 : personality];
+          var cardWx = ELEMENT_WX[cardEl];
+          var rel;
+          if(cardWx === dayWx) rel = '与你的日主同气——这张牌的主题就是你本来的底色，顺着它走不费力。';
+          else if(WX_SHENG[dayWx] === cardWx) rel = '你的日主生本命牌——你一直在滋养这张牌的主题，它是你主动活出来的样子。';
+          else if(WX_SHENG[cardWx] === dayWx) rel = '本命牌生你的日主——这张牌的主题反哺你，是你累了时能靠住的力量。';
+          else if(WX_KE[dayWx] === cardWx) rel = '你的日主克本命牌——你压得住这股力量，也容易忽略它，它常以“不像我”的方式出现。';
+          else rel = '本命牌克你的日主——这股力量对你有压力，也是磨炼，你和它的关系是一生的功课。';
+          var pc = majorByNum(personality);
+          fusion = '<p class="birth-fusion">东方对照：你属<b>' + animal + '</b>，八字日主<b>' + dayGan + dayWx + '</b>；'
+            + '人格牌「' + esc(pc ? pc.nameCn : '') + '」属<b>' + cardEl + '</b>（对应五行' + cardWx + '，风对应木取巽意）。' + rel + '</p>';
+        }
+      }catch(eBz){}
+      box.innerHTML = '<div class="birth-grid">' + tiles + '</div>' + fusion;
+    }
+    function renderBirthSection(){
+      var box = document.getElementById('birthCardBox');
+      if(!box) return;
+      var p = US ? US.getProfile() : null;
+      var y = p && parseInt(p.year,10), m = p && parseInt(p.month,10), d = p && parseInt(p.day,10);
+      if(y && m && d){ renderBirthCards(y, m, d, p.hour); return; }
+      box.innerHTML = '<p class="loop-line">生日数字里藏着你的本命牌（一生不变）和流年牌（每年一换）。填生日算一算，填到上方档案里保存后自动显示。</p>'
+        + '<div class="birth-inputs"><input type="number" id="bcYear" placeholder="年" min="1900" max="2100">'
+        + '<input type="number" id="bcMonth" placeholder="月" min="1" max="12">'
+        + '<input type="number" id="bcDay" placeholder="日" min="1" max="31">'
+        + '<button type="button" class="btn" id="bcGo">算我的本命牌</button></div>';
+      document.getElementById('bcGo').addEventListener('click', function(){
+        var yy = parseInt(document.getElementById('bcYear').value,10);
+        var mm = parseInt(document.getElementById('bcMonth').value,10);
+        var dd = parseInt(document.getElementById('bcDay').value,10);
+        if(yy && mm && dd) renderBirthCards(yy, mm, dd, 12);
+      });
+    }
+
+    loadForm(); renderProfile(); renderRecords(); renderMirror(); renderBirthSection();
     renderLoop(); renderTarotAlbum(); renderGuaAlbum();
   })();
   </script>
-  <script src="assets/site-util.js?v=20261212e"></script>
+  <script src="assets/site-util.js?v=20261212f"></script>
 </body>
 </html>
