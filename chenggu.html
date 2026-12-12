@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>称骨算命 · Upon Star</title>
+  <meta name="description" content="袁天罡称骨：出生年月日时各折骨重，相加得几两几钱。民俗简法，本地计算。Upon Star 文化研究与心理探索参考。">
+  <meta property="og:title" content="称骨算命 · Upon Star">
+  <meta property="og:description" content="你几两几钱？把生辰放到秤上称一称">
+  <meta property="og:type" content="website">
+  <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/base.css?v=20261212k">
+  <style>
+    .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
+    .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
+    .tool-hero h1{font-size:clamp(2.4rem,7vw,4rem);margin:8px 0 6px;color:var(--text);}
+    .tool-hero .lead{font-family:var(--font-serif);color:var(--text-dim);max-width:620px;margin:0 auto;line-height:1.85;}
+    .birth-form{max-width:640px;margin:var(--space-lg) auto 0;display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;text-align:left;}
+    .birth-form label{display:block;font-family:var(--font-serif);color:var(--text-dim);font-size:.85rem;margin-bottom:6px;}
+    .birth-form input,.birth-form select{width:100%;box-sizing:border-box;background:var(--surface);
+      border:1px solid var(--line);border-radius:10px;color:var(--text);
+      font-family:var(--font-serif);font-size:1rem;padding:11px 12px;}
+    .birth-form input:focus,.birth-form select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,164,92,.18);}
+    .cast-row{text-align:center;margin-top:var(--space-md);}
+    .cast-btn{background:transparent;border:1px solid var(--gold);border-radius:999px;color:var(--gold-light);
+      font-family:var(--font-serif);font-size:1.05rem;padding:13px 48px;cursor:pointer;transition:.25s;}
+    .cast-btn:hover{background:rgba(200,164,92,.1);}
+    .bone-result{max-width:680px;margin:var(--space-lg) auto 0;text-align:center;}
+    .bone-total{font-family:var(--font-display);color:var(--gold-light);font-size:clamp(2.6rem,8vw,4rem);line-height:1.1;}
+    .bone-title{font-family:var(--font-serif);color:var(--text);font-size:1.15rem;letter-spacing:.3em;margin-top:4px;}
+    .bone-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:var(--space-md);}
+    .bone-part{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(200,164,92,.03);}
+    .bone-part .k{font-family:var(--font-decor);font-size:.68rem;letter-spacing:.22em;color:var(--gold-dim);text-transform:uppercase;}
+    .bone-part .v{font-family:var(--font-serif);color:var(--text);font-size:1.05rem;margin-top:4px;}
+    .bone-part .w{font-family:var(--font-serif);color:var(--gold-light);margin-top:2px;}
+    .bone-read{border:1px solid rgba(200,164,92,.45);border-radius:12px;padding:18px 22px;margin-top:var(--space-md);
+      background:rgba(200,164,92,.05);font-family:var(--font-serif);color:var(--text);line-height:1.95;text-align:left;}
+    .bone-note{font-family:var(--font-serif);color:var(--text-dim);font-size:.85rem;line-height:1.85;margin-top:var(--space-md);text-align:left;}
+  </style>
+</head>
+<body class="theme-east cat-east">
+  <div class="sacred-light" aria-hidden="true"></div>
+
+  <header class="site-nav">
+    <a class="brand" href="divination-homepage.html">Upon Star<small>UPON STAR</small></a>
+    <nav class="nav-tabs" aria-label="分类导航">
+      <a href="east.html" class="active">东方</a>
+      <a href="west.html">西方</a>
+      <a href="fusion.html">融合</a>
+      <a href="mbti.html">人格</a>
+      <a href="pair.html">配对</a>
+      <a href="today.html">今日</a>
+      <a href="user.html">我的</a>
+    </nav></header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="面包屑"><a href="divination-homepage.html">首页</a> / <a href="east.html">东方</a> / 称骨算命</nav>
+
+    <section class="tool-hero">
+      <div class="kicker">Bone Weight</div>
+      <h1>称骨算命</h1>
+      <p class="lead">「你几两几钱？」旧时通书里的民俗简法，托名袁天罡：把出生年、月、日、时各折成一个重量，相加得总骨重，从二两一钱到七两一钱。骨轻骨重看个热闹，日子还是自己过。</p>
+    </section>
+
+    <section aria-label="称骨">
+      <div class="birth-form">
+        <div><label for="bYear">出生年（公历）</label><input type="number" id="bYear" min="1900" max="2100" placeholder="例 1995"></div>
+        <div><label for="bMonth">月</label><input type="number" id="bMonth" min="1" max="12" placeholder="1-12"></div>
+        <div><label for="bDay">日</label><input type="number" id="bDay" min="1" max="31" placeholder="1-31"></div>
+        <div><label for="bHour">出生时辰</label>
+          <select id="bHour">
+            <option value="-1">不详（按午时）</option>
+            <option value="23">子时 23–01</option><option value="1">丑时 01–03</option>
+            <option value="3">寅时 03–05</option><option value="5">卯时 05–07</option>
+            <option value="7">辰时 07–09</option><option value="9">巳时 09–11</option>
+            <option value="11">午时 11–13</option><option value="13">未时 13–15</option>
+            <option value="15">申时 15–17</option><option value="17">酉时 17–19</option>
+            <option value="19">戌时 19–21</option><option value="21">亥时 21–23</option>
+          </select>
+        </div>
+      </div>
+      <div class="cast-row"><button type="button" class="cast-btn" id="castBtn">称骨</button></div>
+      <div class="bone-result" id="boneResult" aria-live="polite"></div>
+      <div class="journal-box" id="journalBox" hidden style="max-width:680px;margin-left:auto;margin-right:auto;">
+        <div class="journal-label">占卜日记 · 写一句你此刻的感受</div>
+        <textarea class="journal-input" id="journalInput" rows="2" maxlength="300" placeholder="例如：四两四钱，晚景不忧——先把当下过好…"></textarea>
+        <div class="journal-row"><button type="button" class="btn" id="journalSave">存入日记</button><span class="journal-hint">存在本浏览器「我的」里，可回看修改</span></div>
+      </div>
+    </section>
+
+    <hr class="gold-line">
+
+    <section class="section">
+      <p class="disclaimer" style="text-align:center;max-width:680px;margin:0 auto;font-size:.85rem;">
+        免责声明：称骨是流传于通书的民俗简法，托名袁天罡，正史无此法。本工具仅用于文化研究与心理探索参考，骨重不构成对个人命运的判断，亦不构成医疗、心理、法律或财务等专业建议。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="links" aria-label="页脚导航">
+      <a href="about.html">关于</a>
+      <a href="faq.html">常见问题</a>
+      <a href="terms.html">条款</a>
+      <a href="privacy.html">隐私</a>
+      <a href="refund.html">费用</a>
+    </nav>
+    <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储您的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
+  </footer>
+
+  <script src="assets/cards/lunar-engine.js?v=20261212k"></script>
+  <script src="assets/user-store.js?v=20261212k"></script>
+  <script>
+  (function(){
+    'use strict';
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+    /* 骨重表（单位：钱；一两=十钱）。通行本数值，年按六十甲子、月日按农历、时按时辰 */
+    var YEAR_W = [12,9,6,7,12,5,9,8,7,8, 15,9,16,8,8,19,12,6,8,7, 5,15,6,16,15,7,9,12,10,7,
+                  15,6,5,14,14,9,7,7,9,12, 8,7,13,5,14,5,9,17,5,7, 12,8,8,6,19,6,8,16,10,7];
+    var MONTH_W = [6,7,18,9,5,16,9,15,18,8,9,5];
+    var DAY_W = [5,10,8,15,16,15,8,16,8,16, 9,17,8,17,10,8,9,18,5,15, 10,9,8,9,15,18,7,8,16,6];
+    var HOUR_W = [16,6,7,10,9,16,10,8,8,9,6,6]; /* 子丑寅卯辰巳午未申酉戌亥 */
+    var GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    var ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+    var CN_NUM = ['零','一','二','三','四','五','六','七','八','九','十'];
+
+    /* 51 档批语（本站白话版，按骨重由轻到重；轻主白手晚成，重主顺势忌骄） */
+    var READINGS = [
+      ['浮萍之骨','骨最轻的一档。旧歌说飘泊，换个说法是根不深、走得远——不靠祖荫靠自己，迁徙和变动反而是你的机会。'],
+      ['寒梅之骨','早年清苦，像寒梅先开。吃过的苦都会变成辨识度，中年以后渐入佳境。'],
+      ['孤舟之骨','一生多独行。适合靠一门手艺或专业立身，朋友不在多，在真。'],
+      ['野鹤之骨','不喜拘束，适合自由职业或离乡发展。被管得越紧越想飞，选对环境比选对行业重要。'],
+      ['青竹之骨','清瘦而有节。物质上不贪多，精神上有自己的山头，晚年受人敬重。'],
+      ['溪流之骨','财来财去如流水，守财比赚钱更要紧。适合细水长流的营生，不适合一把梭哈。'],
+      ['远行之骨','一生多走动，异地比故乡机会多。安家可以晚一点，先把世界看够。'],
+      ['磨剑之骨','大器晚成型。年轻时多磨砺，四十岁后锋芒才露，急不得。'],
+      ['山泉之骨','清贵之骨。适合读书、研究、清净的专业，名声比钱财来得稳。'],
+      ['耕读之骨','半耕半读，劳碌中见安稳。靠勤奋积累，家业是一点点攒出来的。'],
+      ['小舟之骨','先难后易。早年如逆水行舟，中年水势渐顺，晚景安然。'],
+      ['松柏之骨','耐寒耐久。运势不靠爆发靠长寿与坚持，越老越有分量。'],
+      ['工匠之骨','手艺人的骨。靠本事吃饭，越老越值钱，适合把一件事做到极致。'],
+      ['行商之骨','适合走动生财，坐商不如行商。眼光在路上，人脉也在路上。'],
+      ['清风之骨','一生清闲自在，不为名利所累。富贵未必大，福气却不小。'],
+      ['溪桥之骨','为人作桥，成人之美。适合做中介、协调、连接人的事，口碑生财。'],
+      ['晚菊之骨','花开在秋。年轻时不显山露水，中晚年才是你的主场。'],
+      ['砺石之骨','粗粝而坚实。经历多、抗压强，是家里和团队里能扛事的人。'],
+      ['归雁之骨','离乡又归乡。年轻时出去闯，中年回来安顿，两头都不耽误。'],
+      ['茶香之骨','平淡中见滋味。生活不轰轰烈烈，但越品越有，适合慢行业、长周期。'],
+      ['中平之骨','不轻不重，正中。福禄靠自修，勤俭持家，晚景不忧——这是大多数人最实在的一档。'],
+      ['稳舟之骨','行船有舵。遇事不慌，适合掌管一方、做团队的主心骨。'],
+      ['仓廪之骨','有积蓄之象。适合置业、储蓄、长线投资，家底一年比一年厚。'],
+      ['春燕之骨','时来运转快。机会来得突然，抓得住就上一个台阶，平时要练好翅膀。'],
+      ['明月之骨','清辉照人。适合站在台前、靠名声和专业影响力吃饭。'],
+      ['金玉之骨','内里有料。适合做有门槛的专业，越专精越贵。'],
+      ['长河之骨','源远流长。事业是长跑型，不争一时，赢在持续。'],
+      ['高台之骨','站得高看得远。适合管理、规划、做决策的位置。'],
+      ['丰年之骨','衣食丰足之象。财运平稳向好，适合把日子过得讲究一点。'],
+      ['骏马之骨','奔腾之命。适合开拓、创业、做第一个吃螃蟹的人，忌守成。'],
+      ['华盖之骨','有才华也有孤高。适合艺术、学术、技术深水区，知音难觅但值得等。'],
+      ['栋梁之骨','能担大任。适合在组织里挑大梁，责任越大位置越高。'],
+      ['珠玉之骨','光华内敛。贵人运好，常有人在关键处拉一把，也要记得回馈。'],
+      ['江河之骨','气势渐盛。中年以后格局打开，财源如江河汇聚。'],
+      ['青云之骨','有登高之象。适合考学、晋升、走体制或大平台的路。'],
+      ['福禄之骨','福禄双全的一档。物质精神都不缺，忌贪多，知足者长乐。'],
+      ['麒麟之骨','祥瑞之骨。所到之处人气旺，适合做品牌、做口碑、做众人信服的事。'],
+      ['金印之骨','有权柄之象。适合掌印管事，位置越高越要守规矩。'],
+      ['沧海之骨','胸怀大、格局大。适合做大生意、大平台，小打小闹委屈了你。'],
+      ['紫微之骨','贵气逼人。适合站在中心位置，天生有号召力，忌骄矜。'],
+      ['龙凤之骨','龙凤呈祥。婚姻合伙都主佳偶，强强联合胜过单打独斗。'],
+      ['泰山之骨','稳如泰山。适合守业、传承、做定海神针，风浪越大越显价值。'],
+      ['星辰之骨','光芒难掩。适合成名成家，名声会跑在财富前面。'],
+      ['王侯之骨','大贵之骨。旧歌说封侯拜相，今时看是行业顶端的位置，责任与荣耀并重。'],
+      ['天禄之骨','天赐福禄。运气好得不讲道理，更要惜福，顺时多行善事。'],
+      ['金銮之骨','殿堂之骨。适合进入核心圈层，言行皆为表率，忌行差踏错。'],
+      ['日月之骨','日月同辉。光明磊落之命，适合做公众人物或行业标杆。'],
+      ['乾坤之骨','乾坤在握。格局与气运俱佳，一生少有大坎，忌自满。'],
+      ['帝王之骨','极贵之骨。旧时说统治万民，今时是开创一番事业的命格，担得起多大的事就有多大的福。'],
+      ['造化之骨','造化钟灵。福禄寿喜俱全的一档，余生多行善事，福泽后人。'],
+      ['无极之骨','骨重之极。传说中的一档，福分满格——满则招损，谦逊是唯一的守成之道。']
+    ];
+
+    function fmtWeight(qian){
+      var liang = Math.floor(qian / 10), q = qian % 10;
+      return CN_NUM[liang] + '两' + (q ? CN_NUM[q] + '钱' : '');
+    }
+    var lastKey = null;
+
+    function cast(){
+      var y = parseInt($('bYear').value, 10);
+      var m = parseInt($('bMonth').value, 10);
+      var d = parseInt($('bDay').value, 10);
+      var hour = parseInt($('bHour').value, 10);
+      if(!y || !m || !d){ $('boneResult').innerHTML = '<p class="bone-note" style="text-align:center;">先填出生年月日，再称骨。</p>'; return; }
+      var useHour = hour < 0 ? 12 : hour;
+      /* 口径：年以农历正月初一为界，闰月按本月，23 点后按次日子时 */
+      var date = new Date(y, m - 1, d);
+      if(hour === 23) date.setDate(date.getDate() + 1);
+      var info = window.LUNAR.solar2lunar(date.getFullYear(), date.getMonth() + 1, date.getDate());
+      var gzYear = info.gzYear;
+      var gzIdx = -1;
+      for(var i = 0; i < 60; i++){ if(GAN[i % 10] + ZHI[i % 12] === gzYear){ gzIdx = i; break; } }
+      var hourIdx = Math.floor(((useHour + 1) % 24) / 2);
+      var parts = [
+        { k:'年 · ' + gzYear + '年', w:YEAR_W[gzIdx] },
+        { k:'月 · 农历' + info.IMonthCn, w:MONTH_W[info.lMonth - 1] },
+        { k:'日 · 农历' + info.IDayCn, w:DAY_W[info.lDay - 1] },
+        { k:'时 · ' + ZHI[hourIdx] + '时', w:HOUR_W[hourIdx] }
+      ];
+      var total = parts.reduce(function(s, p){ return s + p.w; }, 0);
+      var reading = READINGS[total - 21] || READINGS[READINGS.length - 1];
+      $('boneResult').innerHTML =
+        '<div class="bone-total">' + fmtWeight(total) + '</div>'
+        + '<div class="bone-title">' + esc(reading[0]) + '</div>'
+        + '<div class="bone-parts">' + parts.map(function(p){
+            return '<div class="bone-part"><div class="k">' + esc(p.k) + '</div><div class="w">' + fmtWeight(p.w) + '</div></div>';
+          }).join('') + '</div>'
+        + '<div class="bone-read">' + esc(reading[1]) + '</div>'
+        + '<p class="bone-note">口径：年以农历正月初一为界，闰月按本月，23 点后出生按次日子时。骨重从二两一钱到七两一钱共 51 档，批语为本站白话版；传统称骨歌每档另有一首七言歌诀。骨轻多主白手晚成，骨重多主顺势——称出来看看就好，不必天天去称。</p>';
+      lastKey = null;
+      if(window.UserStore && window.UserStore.addRecord){
+        lastKey = 'chenggu-' + Date.now();
+        window.UserStore.addRecord({
+          key: lastKey, kind: '称骨', title: '称骨算命',
+          summary: fmtWeight(total) + ' · ' + reading[0], at: Date.now()
+        });
+      }
+      $('journalBox').hidden = false;
+      $('journalInput').value = '';
+    }
+
+    $('castBtn').addEventListener('click', cast);
+    $('journalSave').addEventListener('click', function(){
+      var input = $('journalInput');
+      var note = input.value.trim();
+      if(!note){ input.focus(); return; }
+      var ok = false;
+      try{
+        if(window.UserStore && lastKey && window.UserStore.updateRecordNote){
+          ok = window.UserStore.updateRecordNote(lastKey, note);
+        }
+      }catch(e){}
+      var btn = $('journalSave');
+      btn.textContent = ok ? '已存入日记 ✓' : '保存失败';
+      setTimeout(function(){ btn.textContent = '存入日记'; }, 1800);
+    });
+
+    /* 档案预填 */
+    try{
+      var p = window.UserStore && window.UserStore.getProfile();
+      if(p && p.year){ $('bYear').value = p.year; $('bMonth').value = p.month; $('bDay').value = p.day;
+        if(p.hour != null && p.hour >= 0) $('bHour').value = String(p.hour % 2 === 0 ? p.hour - 1 : p.hour); }
+    }catch(ePre){}
+  })();
+  </script>
+  <script src="assets/site-util.js?v=20261212k"></script>
+</body>
+</html>
