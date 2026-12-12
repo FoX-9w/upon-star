@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学易测验 · Upon Star</title>
+  <meta name="description" content="六十四卦认卦测验：看卦象、看上下卦、看卦辞选卦名。本地计分，Upon Star 文化研究与心理探索参考。">
+  <meta property="og:title" content="学易测验 · Upon Star">
+  <meta property="og:description" content="十道题，看看你认得几卦">
+  <meta property="og:type" content="website">
+  <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/base.css?v=20261212n">
+  <style>
+    .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
+    .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
+    .tool-hero h1{font-size:clamp(2.4rem,7vw,4rem);margin:8px 0 6px;color:var(--text);}
+    .tool-hero .lead{font-family:var(--font-serif);color:var(--text-dim);max-width:620px;margin:0 auto;line-height:1.85;}
+    .quiz-box{max-width:640px;margin:var(--space-lg) auto 0;text-align:center;}
+    .quiz-meta{font-family:var(--font-serif);color:var(--text-dim);font-size:.88rem;display:flex;justify-content:space-between;max-width:640px;margin:0 auto;}
+    .quiz-meta .hl{color:var(--gold-light);}
+    .quiz-q{border:1px solid var(--line);border-radius:14px;padding:26px 22px;margin-top:var(--space-md);background:rgba(200,164,92,.03);}
+    .quiz-q .qtype{font-family:var(--font-decor);font-size:.68rem;letter-spacing:.24em;color:var(--gold-dim);text-transform:uppercase;}
+    .quiz-q .sym{font-size:3.4rem;color:var(--gold-light);letter-spacing:.12em;margin:10px 0 2px;line-height:1.15;}
+    .quiz-q .qtext{font-family:var(--font-serif);color:var(--text);font-size:1.08rem;line-height:1.85;}
+    .quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:var(--space-md);}
+    .quiz-opt{background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--text);
+      font-family:var(--font-serif);font-size:1.05rem;padding:16px 10px;cursor:pointer;transition:.2s;}
+    .quiz-opt:hover{border-color:var(--gold);}
+    .quiz-opt.right{border-color:#8fbf7f;background:rgba(120,180,100,.12);color:#cfe8c4;}
+    .quiz-opt.wrong{border-color:#c06a5a;background:rgba(190,90,70,.12);color:#efc4ba;}
+    .quiz-opt:disabled{cursor:default;opacity:.85;}
+    .quiz-feedback{font-family:var(--font-serif);color:var(--text);line-height:1.9;margin-top:var(--space-md);min-height:3.4em;}
+    .quiz-feedback .verdict{color:var(--gold-light);}
+    .quiz-next{background:transparent;border:1px solid var(--gold);border-radius:999px;color:var(--gold-light);
+      font-family:var(--font-serif);font-size:1rem;padding:12px 42px;cursor:pointer;margin-top:var(--space-sm);}
+    .quiz-next:hover{background:rgba(200,164,92,.1);}
+    .quiz-score{font-family:var(--font-display);color:var(--gold-light);font-size:clamp(2.6rem,8vw,4rem);}
+    @media (max-width:560px){ .quiz-opts{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body class="theme-east cat-east">
+  <div class="sacred-light" aria-hidden="true"></div>
+
+  <header class="site-nav">
+    <a class="brand" href="divination-homepage.html">Upon Star<small>UPON STAR</small></a>
+    <nav class="nav-tabs" aria-label="分类导航">
+      <a href="east.html" class="active">东方</a>
+      <a href="west.html">西方</a>
+      <a href="fusion.html">融合</a>
+      <a href="mbti.html">人格</a>
+      <a href="pair.html">配对</a>
+      <a href="today.html">今日</a>
+      <a href="user.html">我的</a>
+    </nav></header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="面包屑"><a href="divination-homepage.html">首页</a> / <a href="east.html">东方</a> / 学易测验</nav>
+
+    <section class="tool-hero">
+      <div class="kicker">Learn the Yi</div>
+      <h1>学易测验</h1>
+      <p class="lead">六十四卦，认卦是第一步。每轮十题：看卦象、看上下卦、看卦辞，选出卦名。干扰项多是同宫或同上下卦的近亲，答错了正好记住区别。</p>
+    </section>
+
+    <section aria-label="测验">
+      <div class="quiz-meta"><span id="quizProgress">准备开始</span><span id="quizBest"></span></div>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+
+    <hr class="gold-line">
+
+    <section class="section">
+      <p class="disclaimer" style="text-align:center;max-width:680px;margin:0 auto;font-size:.85rem;">
+        免责声明：本测验仅用于《周易》文化学习与心理探索参考，不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="links" aria-label="页脚导航">
+      <a href="about.html">关于</a>
+      <a href="faq.html">常见问题</a>
+      <a href="terms.html">条款</a>
+      <a href="privacy.html">隐私</a>
+      <a href="refund.html">费用</a>
+    </nav>
+    <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储您的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
+  </footer>
+
+  <script src="assets/cards/yijing-data.js?v=20261212n"></script>
+  <script src="assets/cards/yijing-baihua.js?v=20261212n"></script>
+  <script src="assets/user-store.js?v=20261212n"></script>
+  <script>
+  (function(){
+    'use strict';
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var GUAS = window.YIJING.guas;
+    var TOTAL = 10;
+    var KEY = 'uponstar_quiz_yi';
+    var state = { idx:0, score:0, current:null, answered:false };
+
+    function loadBest(){
+      try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ return {}; }
+    }
+    function showBest(){
+      var b = loadBest();
+      $('quizBest').innerHTML = b.best != null
+        ? '最佳 <span class="hl">' + b.best + ' / ' + TOTAL + '</span> · 共练 ' + (b.rounds || 0) + ' 轮'
+        : '';
+    }
+    function shuffle(arr){
+      for(var i = arr.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+    function pickQuestion(){
+      var gua = GUAS[Math.floor(Math.random() * GUAS.length)];
+      /* 干扰项优先同上卦或同下卦的近亲 */
+      var kin = GUAS.filter(function(g){ return g !== gua && (g.upper === gua.upper || g.lower === gua.lower); });
+      var opts = shuffle(kin).slice(0, 3);
+      while(opts.length < 3){
+        var g2 = GUAS[Math.floor(Math.random() * GUAS.length)];
+        if(g2 !== gua && opts.indexOf(g2) < 0) opts.push(g2);
+      }
+      opts.push(gua);
+      shuffle(opts);
+      var types = ['symbol','trigram','guaci'];
+      var type = types[Math.floor(Math.random() * types.length)];
+      return { gua:gua, opts:opts, type:type };
+    }
+    function questionHtml(q){
+      if(q.type === 'symbol'){
+        return '<div class="qtype">看卦象 · 选卦名</div><div class="sym">' + esc(q.gua.symbol) + '</div>'
+          + '<div class="qtext">这是哪一卦？</div>';
+      }
+      if(q.type === 'trigram'){
+        return '<div class="qtype">看上下卦 · 选卦名</div>'
+          + '<div class="qtext" style="font-size:1.5rem;margin:14px 0;">上卦 <b>' + esc(q.gua.upper) + '</b>（' + esc(q.gua.upperNature) + '）<br>下卦 <b>' + esc(q.gua.lower) + '</b>（' + esc(q.gua.lowerNature) + '）</div>'
+          + '<div class="qtext">合起来是哪一卦？</div>';
+      }
+      var guaci = q.gua.guaci.replace(new RegExp('^' + q.gua.name + '[：:]'), '');
+      return '<div class="qtype">看卦辞 · 选卦名</div>'
+        + '<div class="qtext" style="margin:14px 0;">「' + esc(guaci) + '」</div>'
+        + '<div class="qtext">这是哪一卦的卦辞？</div>';
+    }
+    function renderQuestion(){
+      state.current = pickQuestion();
+      state.answered = false;
+      $('quizProgress').innerHTML = '第 <span class="hl">' + (state.idx + 1) + '</span> / ' + TOTAL + ' 题 · 已答对 ' + state.score;
+      var q = state.current;
+      $('quizBox').innerHTML =
+        '<div class="quiz-q">' + questionHtml(q) + '</div>'
+        + '<div class="quiz-opts">' + q.opts.map(function(g, i){
+            return '<button type="button" class="quiz-opt" data-i="' + i + '">' + esc(g.name) + '卦</button>';
+          }).join('') + '</div>'
+        + '<div class="quiz-feedback" id="quizFeedback"></div>';
+      Array.prototype.forEach.call(document.querySelectorAll('.quiz-opt'), function(btn){
+        btn.addEventListener('click', function(){ answer(parseInt(btn.getAttribute('data-i'), 10)); });
+      });
+    }
+    function answer(i){
+      if(state.answered) return;
+      state.answered = true;
+      var q = state.current;
+      var right = q.opts[i] === q.gua;
+      if(right) state.score++;
+      Array.prototype.forEach.call(document.querySelectorAll('.quiz-opt'), function(btn, j){
+        btn.disabled = true;
+        if(q.opts[j] === q.gua) btn.classList.add('right');
+        else if(j === i) btn.classList.add('wrong');
+      });
+      var bh = window.YIJING_BAIHUA && window.YIJING_BAIHUA[q.gua.name];
+      $('quizFeedback').innerHTML =
+        '<span class="verdict">' + (right ? '答对了。' : '是「' + esc(q.gua.name) + '卦」。') + '</span>'
+        + '上' + esc(q.gua.upper) + '（' + esc(q.gua.upperNature) + '）下' + esc(q.gua.lower) + '（' + esc(q.gua.lowerNature) + '）'
+        + (bh && bh.theme ? '——' + esc(bh.theme) : '') + '<br>'
+        + '<button type="button" class="quiz-next" id="quizNext">' + (state.idx + 1 >= TOTAL ? '看成绩' : '下一题') + '</button>';
+      $('quizNext').addEventListener('click', function(){
+        state.idx++;
+        if(state.idx >= TOTAL) renderResult();
+        else renderQuestion();
+      });
+      $('quizProgress').innerHTML = '第 <span class="hl">' + (state.idx + 1) + '</span> / ' + TOTAL + ' 题 · 已答对 ' + state.score;
+    }
+    function renderResult(){
+      var b = loadBest();
+      b.rounds = (b.rounds || 0) + 1;
+      if(b.best == null || state.score > b.best) b.best = state.score;
+      try{ localStorage.setItem(KEY, JSON.stringify(b)); }catch(e){}
+      showBest();
+      var verdict = state.score >= 9 ? '卦象烂熟于心，可以去给人讲易了。'
+        : state.score >= 7 ? '认卦功底扎实，剩下的靠摇卦时多看两眼。'
+        : state.score >= 5 ? '过半了。上下卦的组合记熟，六十四卦就通了一大半。'
+        : '刚起步。先记八个单卦，再记组合，比死背六十四卦快得多。';
+      $('quizProgress').textContent = '本轮完成';
+      $('quizBox').innerHTML =
+        '<div class="quiz-q"><div class="quiz-score">' + state.score + ' / ' + TOTAL + '</div>'
+        + '<div class="qtext" style="margin-top:8px;">' + verdict + '</div></div>'
+        + '<button type="button" class="quiz-next" id="quizAgain">再来一轮</button>';
+      $('quizAgain').addEventListener('click', start);
+      if(window.UserStore && window.UserStore.addRecord){
+        window.UserStore.addRecord({
+          key: 'xueyi-' + Date.now(), kind: '学易测验', title: '学易测验',
+          summary: '认卦 ' + state.score + ' / ' + TOTAL, at: Date.now()
+        });
+      }
+    }
+    function start(){
+      state.idx = 0; state.score = 0;
+      renderQuestion();
+    }
+    showBest();
+    start();
+  })();
+  </script>
+  <script src="assets/site-util.js?v=20261212n"></script>
+</body>
+</html>
