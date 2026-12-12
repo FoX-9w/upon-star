@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学塔罗测验 · Upon Star</title>
+  <meta name="description" content="塔罗认牌测验：看牌图、看关键词、看牌义选牌名。本地计分，Upon Star 文化研究与心理探索参考。">
+  <meta property="og:title" content="学塔罗测验 · Upon Star">
+  <meta property="og:description" content="十道题，看看你认得几张牌">
+  <meta property="og:type" content="website">
+  <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/base.css?v=20261212t">
+  <style>
+    .tool-hero{position:relative;text-align:center;padding:calc(var(--space-xl) + 8px) var(--space-md) var(--space-md);}
+    .tool-hero .kicker{font-family:var(--font-decor);letter-spacing:.32em;color:var(--gold-light);font-size:.8rem;text-transform:uppercase;}
+    .tool-hero h1{font-size:clamp(2.4rem,7vw,4rem);margin:8px 0 6px;color:var(--text);}
+    .tool-hero .lead{font-family:var(--font-serif);color:var(--text-dim);max-width:620px;margin:0 auto;line-height:1.85;}
+    .quiz-box{max-width:640px;margin:var(--space-lg) auto 0;text-align:center;}
+    .quiz-meta{font-family:var(--font-serif);color:var(--text-dim);font-size:.88rem;display:flex;justify-content:space-between;max-width:640px;margin:0 auto;}
+    .quiz-meta .hl{color:var(--gold-light);}
+    .quiz-q{border:1px solid var(--line);border-radius:14px;padding:26px 22px;margin-top:var(--space-md);background:rgba(200,164,92,.03);}
+    .quiz-q .qtype{font-family:var(--font-decor);font-size:.68rem;letter-spacing:.24em;color:var(--gold-dim);text-transform:uppercase;}
+    .quiz-q .sym{font-size:3.4rem;color:var(--gold-light);letter-spacing:.12em;margin:10px 0 2px;line-height:1.15;}
+    .quiz-q .qtext{font-family:var(--font-serif);color:var(--text);font-size:1.08rem;line-height:1.85;}
+    .quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:var(--space-md);}
+    .quiz-opt{background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--text);
+      font-family:var(--font-serif);font-size:1.05rem;padding:16px 10px;cursor:pointer;transition:.2s;}
+    .quiz-opt:hover{border-color:var(--gold);}
+    .quiz-opt.right{border-color:#8fbf7f;background:rgba(120,180,100,.12);color:#cfe8c4;}
+    .quiz-opt.wrong{border-color:#c06a5a;background:rgba(190,90,70,.12);color:#efc4ba;}
+    .quiz-opt:disabled{cursor:default;opacity:.85;}
+    .quiz-feedback{font-family:var(--font-serif);color:var(--text);line-height:1.9;margin-top:var(--space-md);min-height:3.4em;}
+    .quiz-feedback .verdict{color:var(--gold-light);}
+    .quiz-next{background:transparent;border:1px solid var(--gold);border-radius:999px;color:var(--gold-light);
+      font-family:var(--font-serif);font-size:1rem;padding:12px 42px;cursor:pointer;margin-top:var(--space-sm);}
+    .quiz-next:hover{background:rgba(200,164,92,.1);}
+    .quiz-score{font-family:var(--font-display);color:var(--gold-light);font-size:clamp(2.6rem,8vw,4rem);}
+    .quiz-q img.qcard{width:170px;border-radius:10px;margin:12px auto 4px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.45);}
+    @media (max-width:560px){ .quiz-opts{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body class="theme-west cat-west">
+  <div class="sacred-light" aria-hidden="true"></div>
+
+  <header class="site-nav">
+    <a class="brand" href="divination-homepage.html">Upon Star<small>UPON STAR</small></a>
+    <nav class="nav-tabs" aria-label="分类导航">
+      <a href="east.html">东方</a>
+      <a href="west.html" class="active">西方</a>
+      <a href="fusion.html">融合</a>
+      <a href="mbti.html">人格</a>
+      <a href="pair.html">配对</a>
+      <a href="today.html">今日</a>
+      <a href="user.html">我的</a>
+    </nav></header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="面包屑"><a href="divination-homepage.html">首页</a> / <a href="west.html">西方</a> / 学塔罗测验</nav>
+
+    <section class="tool-hero">
+      <div class="kicker">Learn the Tarot</div>
+      <h1>学塔罗测验</h1>
+      <p class="lead">78 张牌，认牌是第一步。每轮十题：看牌图、看关键词、看牌义，选出牌名。干扰项多是同花色或同大阿卡纳的近亲，答错了正好记住区别。</p>
+    </section>
+
+    <section aria-label="测验">
+      <div class="quiz-meta"><span id="quizProgress">准备开始</span><span id="quizBest"></span></div>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+
+    <hr class="gold-line">
+
+    <section class="section">
+      <p class="disclaimer" style="text-align:center;max-width:680px;margin:0 auto;font-size:.85rem;">
+        免责声明：本测验仅用于塔罗文化学习与心理探索参考，不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="links" aria-label="页脚导航">
+      <a href="about.html">关于</a>
+      <a href="faq.html">常见问题</a>
+      <a href="terms.html">条款</a>
+      <a href="privacy.html">隐私</a>
+      <a href="refund.html">费用</a>
+    </nav>
+    <p class="disclaimer">本平台内容仅用于文化研究与心理探索参考，不构成任何专业建议。所有推演计算均在您的设备本地完成，我们不会存储您的个人数据，也不写入 Cookie。<br>内容交流与反馈微信：<strong>uponstar_wx</strong><br>本页内容不构成命运定论，亦不构成医疗、心理、法律或财务等专业建议；如遇现实困境，请寻求专业帮助。</p>
+  </footer>
+
+  <script src="assets/cards/tarot-data.js?v=20261212t"></script>
+  <script src="assets/user-store.js?v=20261212t"></script>
+  <script>
+  (function(){
+    'use strict';
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var CARDS = window.TAROT.cards;
+    var TOTAL = 10;
+    var KEY = 'uponstar_quiz_tarot';
+    var state = { idx:0, score:0, current:null, answered:false };
+
+    function loadBest(){
+      try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ return {}; }
+    }
+    function showBest(){
+      var b = loadBest();
+      $('quizBest').innerHTML = b.best != null
+        ? '最佳 <span class="hl">' + b.best + ' / ' + TOTAL + '</span> · 共练 ' + (b.rounds || 0) + ' 轮'
+        : '';
+    }
+    function shuffle(arr){
+      for(var i = arr.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      return arr;
+    }
+    function pickQuestion(){
+      var card = CARDS[Math.floor(Math.random() * CARDS.length)];
+      /* 干扰项优先同花色 / 同大阿卡纳近亲 */
+      var kin = CARDS.filter(function(c){
+        return c !== card && (card.arcana === 'major' ? c.arcana === 'major' : c.suit === card.suit);
+      });
+      var opts = shuffle(kin.slice()).slice(0, 3);
+      while(opts.length < 3){
+        var c2 = CARDS[Math.floor(Math.random() * CARDS.length)];
+        if(c2 !== card && opts.indexOf(c2) < 0) opts.push(c2);
+      }
+      opts.push(card);
+      shuffle(opts);
+      var types = card.img ? ['image','keywords','detail'] : ['keywords','detail'];
+      var type = types[Math.floor(Math.random() * types.length)];
+      return { card:card, opts:opts, type:type };
+    }
+    function questionHtml(q){
+      if(q.type === 'image'){
+        return '<div class="qtype">看牌图 · 选牌名</div>'
+          + '<img class="qcard" src="' + esc(q.card.img) + '" alt="塔罗牌图">'
+          + '<div class="qtext">这是哪一张牌？</div>';
+      }
+      if(q.type === 'keywords'){
+        return '<div class="qtype">看关键词 · 选牌名</div>'
+          + '<div class="qtext" style="font-size:1.35rem;margin:16px 0;color:var(--gold-light);">' + esc(q.card.meaning) + '</div>'
+          + '<div class="qtext">这是哪一张牌的正位关键词？</div>';
+      }
+      var detail = (q.card.detail || '').replace(new RegExp(q.card.nameCn, 'g'), '这张牌');
+      return '<div class="qtype">看牌义 · 选牌名</div>'
+        + '<div class="qtext" style="margin:14px 0;text-align:left;">' + esc(detail) + '</div>'
+        + '<div class="qtext">说的是哪一张牌？</div>';
+    }
+    function renderQuestion(){
+      state.current = pickQuestion();
+      state.answered = false;
+      $('quizProgress').innerHTML = '第 <span class="hl">' + (state.idx + 1) + '</span> / ' + TOTAL + ' 题 · 已答对 ' + state.score;
+      var q = state.current;
+      $('quizBox').innerHTML =
+        '<div class="quiz-q">' + questionHtml(q) + '</div>'
+        + '<div class="quiz-opts">' + q.opts.map(function(c, i){
+            return '<button type="button" class="quiz-opt" data-i="' + i + '">' + esc(c.nameCn) + '</button>';
+          }).join('') + '</div>'
+        + '<div class="quiz-feedback" id="quizFeedback"></div>';
+      Array.prototype.forEach.call(document.querySelectorAll('.quiz-opt'), function(btn){
+        btn.addEventListener('click', function(){ answer(parseInt(btn.getAttribute('data-i'), 10)); });
+      });
+    }
+    function answer(i){
+      if(state.answered) return;
+      state.answered = true;
+      var q = state.current;
+      var right = q.opts[i] === q.card;
+      if(right) state.score++;
+      Array.prototype.forEach.call(document.querySelectorAll('.quiz-opt'), function(btn, j){
+        btn.disabled = true;
+        if(q.opts[j] === q.card) btn.classList.add('right');
+        else if(j === i) btn.classList.add('wrong');
+      });
+      $('quizFeedback').innerHTML =
+        '<span class="verdict">' + (right ? '答对了。' : '是「' + esc(q.card.nameCn) + '」。') + '</span>'
+        + esc(q.card.name) + ' · 正位：' + esc(q.card.meaning) + '；逆位：' + esc(q.card.reversed) + '<br>'
+        + '<button type="button" class="quiz-next" id="quizNext">' + (state.idx + 1 >= TOTAL ? '看成绩' : '下一题') + '</button>';
+      $('quizNext').addEventListener('click', function(){
+        state.idx++;
+        if(state.idx >= TOTAL) renderResult();
+        else renderQuestion();
+      });
+      $('quizProgress').innerHTML = '第 <span class="hl">' + (state.idx + 1) + '</span> / ' + TOTAL + ' 题 · 已答对 ' + state.score;
+    }
+    function renderResult(){
+      var b = loadBest();
+      b.rounds = (b.rounds || 0) + 1;
+      if(b.best == null || state.score > b.best) b.best = state.score;
+      try{ localStorage.setItem(KEY, JSON.stringify(b)); }catch(e){}
+      showBest();
+      var verdict = state.score >= 9 ? '牌面烂熟于心，可以开桌给人读牌了。'
+        : state.score >= 7 ? '认牌功底扎实，剩下的在实占中补。'
+        : state.score >= 5 ? '过半了。先记大阿卡纳 22 张的故事线，小牌按花色记。'
+        : '刚起步。权杖火、圣杯水、宝剑风、星币土——先把四花色分清。';
+      $('quizProgress').textContent = '本轮完成';
+      $('quizBox').innerHTML =
+        '<div class="quiz-q"><div class="quiz-score">' + state.score + ' / ' + TOTAL + '</div>'
+        + '<div class="qtext" style="margin-top:8px;">' + verdict + '</div></div>'
+        + '<button type="button" class="quiz-next" id="quizAgain">再来一轮</button>';
+      $('quizAgain').addEventListener('click', start);
+      if(window.UserStore && window.UserStore.addRecord){
+        window.UserStore.addRecord({
+          key: 'xueta-' + Date.now(), kind: '学塔罗测验', title: '学塔罗测验',
+          summary: '认牌 ' + state.score + ' / ' + TOTAL, at: Date.now()
+        });
+      }
+    }
+    function start(){
+      state.idx = 0; state.score = 0;
+      renderQuestion();
+    }
+    showBest();
+    start();
+  })();
+  </script>
+  <script src="assets/site-util.js?v=20261212t"></script>
+</body>
+</html>
