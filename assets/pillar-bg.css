@@ -51,3 +51,11 @@ body.theme-fusion .feature-card::before{background-image:url("data:image/webp;ba
 .feature-card:nth-child(7)::before{background-position:50% 20%;}
 .feature-card .ico{font-size:1.5rem;}
 .feature-card h3{font-size:1.35rem;}
+
+/* Hero 全幅出血，消除两侧空带与割裂感 */
+html,body{overflow-x:hidden;}
+.category-hero,.tool-hero{
+  width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);
+}
+.category-hero{margin-bottom:0;}
+body.theme-east .section,body.theme-west .section,body.theme-fusion .section{padding-top:var(--space-lg);}
