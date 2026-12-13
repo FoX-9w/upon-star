@@ -274,6 +274,13 @@
   .hm-act > *{position:relative;z-index:1;}
   .hm-act::before{width:min(420px,72vw);margin-bottom:var(--space-sm);}
   .hm-act-head{margin-bottom:var(--space-sm);}
+
+  /* 幕水印柔化：更淡、更小、靠上，不压正文 */
+  .hm-act::after{top:34%;font-size:clamp(5rem,15vw,11rem);
+    -webkit-text-stroke:1px rgba(200,164,92,.07);}
+  .hm-omen{max-width:600px;line-height:2.05;letter-spacing:.07em;}
+  .hm-act-name{letter-spacing:.14em;}
+  .hm-act-num{letter-spacing:.5em;text-indent:.5em;}
 </style>
   <link rel="canonical" href="https://upon-star.com/divination-homepage.html">
   <meta property="og:url" content="https://upon-star.com/divination-homepage.html">
