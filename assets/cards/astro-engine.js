@@ -12,18 +12,18 @@
 
   // 12 星座
   var SIGNS = [
-    { name: '白羊', en: 'Aries', sym: '♈', wx: '火', ruler: '火星' },
-    { name: '金牛', en: 'Taurus', sym: '♉', wx: '土', ruler: '金星' },
-    { name: '双子', en: 'Gemini', sym: '♊', wx: '风', ruler: '水星' },
-    { name: '巨蟹', en: 'Cancer', sym: '♋', wx: '水', ruler: '月亮' },
-    { name: '狮子', en: 'Leo', sym: '♌', wx: '火', ruler: '太阳' },
-    { name: '处女', en: 'Virgo', sym: '♍', wx: '土', ruler: '水星' },
-    { name: '天秤', en: 'Libra', sym: '♎', wx: '风', ruler: '金星' },
-    { name: '天蝎', en: 'Scorpio', sym: '♏', wx: '水', ruler: '冥王' },
-    { name: '射手', en: 'Sagittarius', sym: '♐', wx: '火', ruler: '木星' },
-    { name: '摩羯', en: 'Capricorn', sym: '♑', wx: '土', ruler: '土星' },
-    { name: '水瓶', en: 'Aquarius', sym: '♒', wx: '风', ruler: '天王' },
-    { name: '双鱼', en: 'Pisces', sym: '♓', wx: '水', ruler: '海王' }
+    { name: '白羊', en: 'Aries', sym: '♈︎', wx: '火', ruler: '火星' },
+    { name: '金牛', en: 'Taurus', sym: '♉︎', wx: '土', ruler: '金星' },
+    { name: '双子', en: 'Gemini', sym: '♊︎', wx: '风', ruler: '水星' },
+    { name: '巨蟹', en: 'Cancer', sym: '♋︎', wx: '水', ruler: '月亮' },
+    { name: '狮子', en: 'Leo', sym: '♌︎', wx: '火', ruler: '太阳' },
+    { name: '处女', en: 'Virgo', sym: '♍︎', wx: '土', ruler: '水星' },
+    { name: '天秤', en: 'Libra', sym: '♎︎', wx: '风', ruler: '金星' },
+    { name: '天蝎', en: 'Scorpio', sym: '♏︎', wx: '水', ruler: '冥王' },
+    { name: '射手', en: 'Sagittarius', sym: '♐︎', wx: '火', ruler: '木星' },
+    { name: '摩羯', en: 'Capricorn', sym: '♑︎', wx: '土', ruler: '土星' },
+    { name: '水瓶', en: 'Aquarius', sym: '♒︎', wx: '风', ruler: '天王' },
+    { name: '双鱼', en: 'Pisces', sym: '♓︎', wx: '水', ruler: '海王' }
   ];
 
   // 10 行星 + 南北交点（交点参与宫位/星座解读，不参与相位）

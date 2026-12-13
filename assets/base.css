@@ -631,3 +631,6 @@ body.theme-neutral{
 .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease;}
 .rv.rv-in{opacity:1;transform:none;}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none;}}
+
+/* 符号走文字字形，不走彩色 emoji */
+body{font-variant-emoji:text;}
