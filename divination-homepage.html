@@ -11,7 +11,7 @@
   <link rel="preload" href="_shared/fonts/Italiana-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="_shared/fonts/Outfit-Regular.ttf?v=20260914g" as="font" type="font/ttf" crossorigin>
   <link rel="preload" as="image" href="assets/hero-bg.webp?v=20260914g" fetchpriority="high">
-  <link rel="stylesheet" href="assets/base.css?v=20261213l">
+  <link rel="stylesheet" href="assets/base.css?v=20261213m">
   <style>
   /* ============================================================
      首页（divination-homepage.html = 全站唯一首页 / 英雄页）
@@ -264,6 +264,16 @@
     .hm-qian-tube.shake{animation:none;}
   }
   
+
+  /* 幕名水印字 + 细线 + 留白收紧 */
+  .hm-act{overflow:hidden;padding-top:clamp(28px,4.5vh,52px);padding-bottom:clamp(16px,2.6vh,28px);}
+  .hm-act::after{content:attr(data-wm);position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);z-index:0;pointer-events:none;white-space:nowrap;
+    font-family:var(--font-display);font-size:clamp(7rem,22vw,17rem);letter-spacing:.08em;
+    color:transparent;-webkit-text-stroke:1px rgba(200,164,92,.13);}
+  .hm-act > *{position:relative;z-index:1;}
+  .hm-act::before{width:min(420px,72vw);margin-bottom:var(--space-sm);}
+  .hm-act-head{margin-bottom:var(--space-sm);}
 </style>
   <link rel="canonical" href="https://upon-star.com/divination-homepage.html">
   <meta property="og:url" content="https://upon-star.com/divination-homepage.html">
@@ -309,7 +319,7 @@
     </section>
 
     <!-- ==================== 序 · 今日（旁白=今日每日抽签内容） ==================== -->
-    <section class="hm-act" id="act-today" data-act>
+    <section class="hm-act" data-wm="今日" id="act-today" data-act>
       <header class="hm-act-head hm-rise">
         <span class="hm-act-num">Prologue</span>
         <h2 class="hm-act-name">今日</h2>
@@ -371,7 +381,7 @@
     </section>
 
     <!-- ==================== Ⅰ 来处 → 东方（旁白常驻，不淡退） ==================== -->
-    <section class="hm-act">
+    <section class="hm-act" data-wm="来处">
       <header class="hm-act-head hm-rise">
         <span class="hm-act-num">Act I</span>
         <h2 class="hm-act-name">来处</h2>
@@ -395,7 +405,7 @@
     </section>
 
     <!-- ==================== Ⅱ 点名 → 人格（旁白常驻，不淡退） ==================== -->
-    <section class="hm-act">
+    <section class="hm-act" data-wm="点名">
       <header class="hm-act-head hm-rise">
         <span class="hm-act-num">Act II</span>
         <h2 class="hm-act-name">点名</h2>
@@ -419,7 +429,7 @@
     </section>
 
     <!-- ==================== Ⅲ 远行 → 西方（旁白常驻，不淡退） ==================== -->
-    <section class="hm-act">
+    <section class="hm-act" data-wm="远行">
       <header class="hm-act-head hm-rise">
         <span class="hm-act-num">Act III</span>
         <h2 class="hm-act-name">远行</h2>
@@ -443,7 +453,7 @@
     </section>
 
     <!-- ==================== Ⅳ 同行的人 → 配对（旁白常驻，不淡退） ==================== -->
-    <section class="hm-act">
+    <section class="hm-act" data-wm="同行的人">
       <header class="hm-act-head hm-rise">
         <span class="hm-act-num">Act IV</span>
         <h2 class="hm-act-name">同行的人</h2>
@@ -467,7 +477,7 @@
     </section>
 
     <!-- ==================== Ⅴ 现在 → 融合 + 我的（旁白常驻，不淡退） ==================== -->
-    <section class="hm-act">
+    <section class="hm-act" data-wm="现在">
       <header class="hm-act-head hm-rise">
         <span class="hm-act-num">Act V</span>
         <h2 class="hm-act-name">现在</h2>
@@ -533,12 +543,12 @@
   </footer>
 
   <!-- 今日内容的数据源（与 today.html 同一套：种子 = hash(日期 + 专属印记)，同一访客两页一致，不同访客各自不同） -->
-  <script src="assets/cards/tarot-data.js?v=20261213l"></script>
-  <script src="assets/cards/yijing-data.js?v=20261213l"></script>
-  <script src="assets/cards/lots-data.js?v=20261213l"></script>
-  <script src="assets/cards/lunar-engine.js?v=20261213l"></script>
-  <script src="assets/user-store.js?v=20261213l"></script>
-  <script src="assets/site-util.js?v=20261213l"></script>
+  <script src="assets/cards/tarot-data.js?v=20261213m"></script>
+  <script src="assets/cards/yijing-data.js?v=20261213m"></script>
+  <script src="assets/cards/lots-data.js?v=20261213m"></script>
+  <script src="assets/cards/lunar-engine.js?v=20261213m"></script>
+  <script src="assets/user-store.js?v=20261213m"></script>
+  <script src="assets/site-util.js?v=20261213m"></script>
   <script>
   (function () {
     'use strict';
@@ -766,6 +776,6 @@
 
   })();
   </script>
-  <script src="assets/reveal.js?v=20261213l" defer></script>
+  <script src="assets/reveal.js?v=20261213m" defer></script>
 </body>
 </html>
